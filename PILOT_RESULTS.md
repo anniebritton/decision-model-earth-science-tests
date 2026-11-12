@@ -6,8 +6,10 @@ Model `gemini-decision-1` via `v1beta/decisions`; 2,988 calls, no errors, $0.88 
 
 ## Verdict
 
-* No-go for an ash catalog as configured: the model ranks ash intervals well above chance but is far from the
-  shipboard error rate.
+* No-go for an ash catalog as configured, confirmed by the re-score below with no threshold dependence: at the
+  shipboard false discovery rate (19%) the model recovers only 3–13% of ash intervals.
+* Possible use as a screen: reviewing the top-ranked 20% of intervals catches about half of the ash (0.56 for A
+  ultra_high), against 0.31 for magnetic susceptibility alone.
 * Go for continued testing: the signal is real and cheap, and question wording, image layout, and lamination remain
   untested.
 * Cost does not constrain the project: a full archive pass costs roughly $40–$800 depending on setup.
@@ -54,6 +56,35 @@ Model `gemini-decision-1` via `v1beta/decisions`; 2,988 calls, no errors, $0.88 
 * Clasts: only 4 positive intervals, too few to score.
 * Lamination: only 22 positive intervals; promising but needs a hole with more laminated sediment.
 
+## Re-Score With Confidence Intervals
+
+Full tables: [`results/rescore.md`](results/rescore.md); precision-recall plot: `results/rescore_pr.png`.
+Produced by `scripts/rescore.py` from the committed per-tile CSVs, with no API calls.
+
+* Method
+  - 95% intervals from a cluster bootstrap over sections (2,000 replicates), since neighboring intervals correlate.
+  - Paired differences use shared replicates, so setups are compared on the same resampled data.
+  - Human benchmark from Mahony et al. (2014): false discovery rate 0.19, recall 0.90.
+  - The 0.19 operating point is also chosen out of fold, on whole cores held out, to avoid an optimistic threshold.
+* Ash against discrete beds (826 intervals, 94 positive, base rate 0.11)
+  - AUC 0.80 (0.74–0.85) for A ultra_high; 0.78 (0.73–0.83) for C low, ash only.
+  - Average precision 0.38 (0.29–0.48) for A ultra_high and 0.39 for C ultra_high, against a base rate of 0.11.
+  - Recall at false discovery rate 0.19: 0.03 (A ultra_high) to 0.13 (C ultra_high); out of fold 0.02–0.12.
+  - False discovery rate at recall 0.90: about 0.81 for every setup, barely below the 0.89 from flagging everything.
+  - Recall when reviewing the top 20%: 0.48–0.56 for the model, 0.31 (0.21–0.40) for magnetic susceptibility.
+  - The model beats magnetic susceptibility by ΔAUC 0.20 (0.13–0.28).
+  - No setup differs from another in AUC: high versus ultra_high, strips versus none, and whole section versus
+    tiles all have intervals spanning zero.
+  - C low, ash only loses average precision against C ultra_high: −0.08 (−0.16 to −0.00).
+* Lamination (22 positive): AUC 0.91 (0.82–0.99) for A ultra_high, but average precision 0.39 (0.08–0.71).
+  - Strips slightly hurt: ΔAUC −0.04 (−0.10 to −0.00).
+* Disturbance (30 positive): whole sections beat tiles, ΔAUC 0.05 (0.01–0.10); average precision 0.52 against 0.26.
+* Reading
+  - The no-go does not hinge on the 0.5 threshold: no threshold reaches the human operating point.
+  - Ranking is good enough to prioritize review, not to replace it.
+  - The human benchmark counts layers on re-examination, while this counts 20 cm intervals against labels that
+    contain describer error, so the comparison is approximate in both directions.
+
 ## Cost
 
 | Resolution | Image tokens | Tokens per 20 cm tile, 7 questions |
@@ -76,8 +107,9 @@ Model `gemini-decision-1` via `v1beta/decisions`; 2,988 calls, no errors, $0.88 
 ## Lessons for the Protocol
 
 * VOLCORE mixes discrete beds with ash-bearing mud; score them separately.
-* Measurement strips do not help; drop them or supply measurements another way.
-* High resolution matches ultra_high; whole sections nearly match tiles at 40% of the cost.
+* Measurement strips do not help ash and slightly hurt lamination; drop them or supply measurements another way.
+* High resolution matches ultra_high, and whole sections match tiles at 40% of the cost, within bootstrap intervals.
+* Whole sections detect drilling disturbance better than tiles.
 * Drop the lithology question for biosiliceous versus terrigenous mud.
 * Expect to recalibrate every probability against held-out cores.
 
@@ -101,6 +133,7 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python pandas o
 .venv/bin/python scripts/decide_section.py run --resolution ultra_high --questions all
 .venv/bin/python -I scripts/score.py U1424A_A_ultra_high_q1 U1424A_C_ultra_high_all_q1
 .venv/bin/python -I scripts/cost_projection.py
+.venv/bin/python -I scripts/rescore.py
 ```
 
 Data downloads (VOLCORE from PANGAEA; Exp. 346 records from Zenodo) are described in `scripts/build_tiles.py`.
