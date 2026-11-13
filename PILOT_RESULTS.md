@@ -85,6 +85,31 @@ Produced by `scripts/rescore.py` from the committed per-tile CSVs, with no API c
   - The human benchmark counts layers on re-examination, while this counts 20 cm intervals against labels that
     contain describer error, so the comparison is approximate in both directions.
 
+## Attribute Features (Run `a1`)
+
+Full tables: [`results/U1424A_A_high_a1_fit.md`](results/U1424A_A_high_a1_fit.md).
+Produced by `scripts/decide_attributes.py` (API, $0.30 for 836 tiles) and `scripts/fit_attributes.py` (local).
+
+* Method
+  - 39 observable questions per 20 cm tile at high resolution: band color and thickness, contacts, grading, grit,
+    specks, pods, burrows, host color, cracks, smearing, image quality, plus the original direct ash question.
+  - Answers become features for an L2 logistic regression; every prediction is leave-one-core-out, with the penalty
+    picked by an inner leave-one-core-out loop.
+* Ash against discrete beds
+  - Attributes raise average precision from 0.38 to 0.48: Δ +0.10 (0.03–0.17).
+  - Recall at false discovery rate 0.19 rises from 0.05 to 0.15; recall in the top 20% from 0.56 to 0.64.
+  - AUC barely moves: 0.80 to 0.82, Δ +0.02 (−0.01 to 0.06).
+  - Lightness and magnetic susceptibility alone: AUC 0.68; adding them to the attributes adds nothing.
+  - Strongest attributes: crumbly texture, light specks, sharp base, irregular base, lighter band.
+  - Still far from the shipboard operating point.
+* Lamination: attributes plus the direct question plus lightness and magnetic susceptibility reach AUC 0.93
+  (0.86–0.97) and average precision 0.45, against 0.88 and 0.24; with 22 positives, the gain is not yet significant.
+* Disturbance: no gain over the direct question (AUC 0.76).
+* The direct ash question asked inside the 39-question call returned exactly the same probabilities as in the
+  7-question run, confirming that answers are deterministic and independent of the other questions asked.
+* Caveat: the attributes were written after viewing this hole's worst errors, so the gain needs confirming on a
+  different hole before it counts.
+
 ## Cost
 
 | Resolution | Image tokens | Tokens per 20 cm tile, 7 questions |
@@ -134,6 +159,8 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python pandas o
 .venv/bin/python -I scripts/score.py U1424A_A_ultra_high_q1 U1424A_C_ultra_high_all_q1
 .venv/bin/python -I scripts/cost_projection.py
 .venv/bin/python -I scripts/rescore.py
+.venv/bin/python scripts/decide_attributes.py run --resolution high
+.venv/bin/python scripts/fit_attributes.py
 ```
 
 Data downloads (VOLCORE from PANGAEA; Exp. 346 records from Zenodo) are described in `scripts/build_tiles.py`.

@@ -25,6 +25,12 @@ See [Pilot Results](PILOT_RESULTS.md) for the baseline numbers every method must
 * Outcome: the ash no-go holds; top-20% review catches about half of the ash; setups do not differ in AUC.
 * Whole sections beat tiles for drilling disturbance.
 
+### Attribute Questions as Features `[x]`
+
+* 39 observable questions per tile, fed to a small classifier trained on shipboard labels; $0.30 per hole.
+* Outcome: ash average precision 0.38 to 0.48, recall at FDR 0.19 from 0.05 to 0.15; AUC unchanged.
+* Attributes were designed on this hole, so confirm on a second hole (for example another Exp 346 site) next.
+
 ## Recommended Order
 
 ### 0. Gold Reference Set `[ ]`
