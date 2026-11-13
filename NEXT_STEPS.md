@@ -1,15 +1,24 @@
 # Next Steps
 
-Tracker for the methods to try after the Gemini Decision 1 pilot on Hole U1424A.
-See [Pilot Results](PILOT_RESULTS.md) for the baseline numbers every method must beat.
+Tracker for event-layer detection with Gemini Decision 1 on IODP core images.
+See [Pilot Results](PILOT_RESULTS.md) for every number cited here.
 
-## Why Look Beyond the API
+## Where Things Stand
 
-* The images carry signal: ash AUC 0.80 (0.74–0.85), lamination AUC 0.91 (0.82–0.99).
-* Ranking falls short of the human operating point at any threshold.
-  - At a 19% false discovery rate the API recovers only 3–13% of ash intervals.
-* The API cannot be trained on the shipboard labels, so this gap cannot be closed by fitting.
-* A trained model learns from those labels directly and runs locally at near-zero cost.
+As of 13 November 2026, after two holes from Expedition 346 and about $1.70 of API spending.
+
+* Asking the API directly ("is there ash?") ranks ash above chance (AUC 0.80) but cannot reach the human operating
+  point at any threshold.
+* Asking 39 small observable questions per tile and training a small classifier on the answers works much better.
+  - Trained on U1424A and frozen, it scores U1430A at AUC 0.93 and average precision 0.62 for ash, against 0.80 and
+    0.24 for the direct question.
+  - The top 20% of ranked intervals hold 88% of the ash.
+  - Probabilities stay calibrated on the new hole with no local fitting (ECE 0.02).
+  - Cost: $0.30–0.50 per hole.
+* Drilling disturbance also transfers (AUC 0.89); lamination does not yet, for lack of training examples.
+* Still short of shipboard describers: at their 19% false discovery rate, the model finds about 42% of ash against
+  their roughly 90%.
+* Working use case: a cheap, calibrated screen that tells a human reviewer where to look.
 
 ## Status Key
 
@@ -17,84 +26,69 @@ See [Pilot Results](PILOT_RESULTS.md) for the baseline numbers every method must
 * `[~]` in progress
 * `[x]` done
 
-## Done
+## Immediate Next Steps
 
-### Re-Score the Pilot With Confidence Intervals `[x]`
+### 1. Train on Two Holes, Test on a Third Exp 346 Site `[ ]`
 
-* `scripts/rescore.py`: section-cluster bootstrap, precision-recall, human-rate operating points.
-* Outcome: the ash no-go holds; top-20% review catches about half of the ash; setups do not differ in AUC.
-* Whole sections beat tiles for drilling disturbance.
+* Train on U1424A plus U1430A, freeze, and score a third site (for example U1423B, 126 VOLCORE layers).
+* Shows whether more training data narrows the gap to describers and whether lamination starts to transfer.
+* Cost: about $0.50 and a 1 GB image download.
+* Commands follow the U1430A pattern in [Pilot Results](PILOT_RESULTS.md#reproduce).
 
-### Attribute Questions as Features `[x]`
+### 2. Test an Older Imaging Era `[ ]`
 
-* 39 observable questions per tile, fed to a small classifier trained on shipboard labels; $0.30 per hole.
-* Outcome: ash average precision 0.38 to 0.48, recall at FDR 0.19 from 0.05 to 0.15; AUC unchanged.
-* Attributes were designed on this hole, so confirm on a second hole (for example another Exp 346 site) next.
+* Run the frozen classifier on a pre-SHIL expedition (ODP line-scan or scanned film photographs).
+* The deciding test for archive-wide use: catalogs will show false jumps wherever the imaging system changes.
+* Needs an access route for older images and labels; Zenodo coverage of pre-IODP expeditions is unchecked.
 
-### Transfer Test on U1430A `[x]`
+### 3. Geologist Review of Disagreements `[ ]`
 
-* Classifiers trained on U1424A, frozen, scored on U1430A ($0.48).
-* Ash transfers: AUC 0.93, average precision 0.62, 88% of ash in the top 20%, calibrated (ECE 0.02).
-* Disturbance transfers (AUC 0.89); lamination does not, for lack of training examples (22).
-* Next: train on both holes, test on a third site, and on a pre-SHIL expedition for imaging-era drift.
+* Build a review sheet of the top 30–40 false positives and 30–40 worst misses from both holes.
+* Separates model errors from describer errors (some flagged U1424A intervals look like undescribed ash).
+* Seeds the gold reference set (step 4).
 
-## Recommended Order
-
-### 0. Gold Reference Set `[ ]`
+### 4. Gold Reference Set `[ ]`
 
 * About 400–600 intervals across three or four expeditions spanning film, ODP line-scan, and SHIL imaging.
-* Two people re-examine each interval independently.
-* Sample stratified by model score so hard cases are covered.
+* Two people re-examine each interval independently, sampled by model score so hard cases are covered.
 * Needed because VOLCORE and the VCD agree on 825 of 836 intervals and are not independent references.
-* Every later comparison (API, probes, physical properties, imaging-era drift) is scored against it.
 
-### 1. Physical Property Classifier `[ ]`
+### 5. Freeze the Attribute Set Before More Tuning `[ ]`
 
-* Gradient-boosted model per 20 cm interval on MS, GRA, NGR, and L*, with no images.
-* Train on VCD and VOLCORE labels, holding out whole holes.
-* Sets the floor that any image method must clear; MS peaks alone gave AUC 0.60 (0.53–0.67).
-* Effort: about a day; cost: free.
+* The `a1` questions were written after viewing U1424A errors; register any change as `a2` and score it only on
+  holes not yet seen.
+* Candidate additions: per-band depth questions in 2 cm steps for layer positions and thicknesses.
 
-### 2. Frozen Image Embeddings and Linear Probe `[ ]`
+## Later
 
-* Embed tiles with a local pretrained vision model (DINOv2 or CLIP).
-* Fit a logistic regression per layer type on shipboard labels.
-* Train on Exp 346 holes, but test generalization by holding out whole expeditions and imaging eras.
-* Most direct alternative to the API, calibrated by construction, local compute only.
-* Run together with step 1 for a direct comparison against the U1424A API results.
+* Frozen image embeddings and a linear probe (DINOv2 or CLIP), as a local, API-free comparison.
+* Physical-property classifier on MS, GRA, NGR, and L*; lightness and MS alone reach only AUC 0.68 for ash.
+* Description text mining for IRD and turbidites, the only label source for them at archive scale.
+* Smear-slide photomicrographs, where archived, for glass-shard confirmation of tephra.
+* Row-profile model for centimeter-scale boundaries, needed for layer counts and thicknesses.
 
-### 3. Description Text Mining `[ ]`
+## Done
 
-* Extract IRD and turbidite mentions ("dropstone," "graded," "sharp base") from VCD and legacy comment fields.
-* Standardize across DSDP, ODP, and IODP, building on eODP and LILY.
-* The only realistic source of labels for IRD and turbidites at archive scale, and a deliverable in its own right.
-
-### 4. Cheap Screen Plus Closer Look `[ ]`
-
-* Rank every archive interval with step 2.
-* Send only the top-ranked candidates to the Gemini API or a human reviewer.
-* The pilot supports this use: the top 20% of API-ranked intervals hold about half of the ash.
-
-### 5. Row-Profile Model for Layer Boundaries `[ ]`
-
-* Average each pixel row of the line-scan into a color profile.
-* Feed the profile plus MS and L* logs to a small 1D model that marks layer boundaries to the centimeter.
-* Lower priority: thin ash was not the weak point (ash under 1 cm scored highest).
-* Still needed later for layer counts and thicknesses, which 20 cm intervals cannot give.
+* `[x]` Re-score the pilot with bootstrap intervals and precision-recall (`scripts/rescore.py`).
+  - The ash no-go for the direct question holds at any threshold.
+* `[x]` Attribute questions as features on U1424A (`scripts/decide_attributes.py`, `scripts/fit_attributes.py`).
+  - Ash average precision 0.38 to 0.48.
+* `[x]` Transfer test, U1424A to U1430A (`scripts/transfer_attributes.py`).
+  - Ash AUC 0.93, average precision 0.62, calibrated.
 
 ## Open Questions
 
 * Label noise: human describers miss about 10% of tephra layers and over-call about 19%.
-* Framing: the plan has moved from training-free to supervised models; decide this explicitly.
+* Framing: the plan has moved from training-free to supervised models on top of API answers; decide this explicitly.
 * Ages: event frequency through time needs an age-depth model per hole (Neptune, eODP ages).
 * Normalization: counts must account for core recovery, sedimentation rate, and drilling gaps.
-* Depth registration: VCD depths versus image offsets, and tolerance at tile boundaries, are unchecked.
-* Scope: lamination is the strongest signal and may be the best layer type to lead with.
+* Depth registration: image lengths match curated lengths within about 1 cm in most U1424A sections; tile-boundary
+  tolerance is unchecked.
 * Missing data sources: XRF scanner data, X-ray images, Chikyu CT.
 * Overlap with SIGNALS is unchecked.
 
 ## Deferred API Tests
 
-* Labeled example images in the prompt (in-context examples), which the 256K-token request limit allows.
-* Reworded ash question as a separately registered `q2` version.
+* Labeled example images in the prompt (in-context examples).
 * Sections folded into three 50 cm columns.
+* Whole-section attribute questions, which detected disturbance better than tiles in the pilot.
