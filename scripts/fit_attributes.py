@@ -50,11 +50,11 @@ def load_attributes(run):
     return pd.DataFrame(rows)
 
 
-def physical(tiles):
+def physical(tiles, hole=HOLE):
     """Lightness (L*) and magnetic susceptibility features per tile, relative to the section median."""
-    r = pd.read_csv(f"{RAW}/Color_reflectance/data_by_hole/346-{HOLE}-RSC.csv")
+    r = pd.read_csv(f"{RAW}/Color_reflectance/data_by_hole/346-{hole}-RSC.csv")
     r["v"] = pd.to_numeric(r["Reflectance L*"], errors="coerce")
-    m = pd.read_csv(f"{RAW}/Magnetic_susceptibility_point_or_contact_system/data_by_hole/346-{HOLE}-MSPOINT.csv")
+    m = pd.read_csv(f"{RAW}/Magnetic_susceptibility_point_or_contact_system/data_by_hole/346-{hole}-MSPOINT.csv")
     m["v"] = pd.to_numeric(m["Magnetic susceptibility (SI x 10^-5)"], errors="coerce")
     r, m = r.dropna(subset=["v"]).copy(), m.dropna(subset=["v"]).copy()
     for d in (r, m):

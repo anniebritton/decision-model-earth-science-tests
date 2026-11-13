@@ -8,7 +8,7 @@ Reads GEMINI_API_KEY from the environment or .env. Never prints it.
 
 Usage (run without -I, since it imports decide.py from this directory):
   python scripts/decide_attributes.py probe TILE_ID [TILE_ID ...]
-  python scripts/decide_attributes.py run [--resolution high] [--limit N] [--max-usd 1.0]
+  python scripts/decide_attributes.py run [--hole U1424A] [--resolution high] [--limit N] [--max-usd 1.0]
 
 Responses are cached at results/raw/<run>/<tile>.json; every call is logged to results/usage.csv.
 """
@@ -21,7 +21,7 @@ import time
 import pandas as pd
 import requests
 
-from decide import CONTEXT, HOLE, MODEL, TILES, URL, key, log_usage
+from decide import CONTEXT, HOLE, MODEL, URL, key, log_usage
 
 AVERSION = "a1"
 BAND = "a discrete band, bed, or layer that differs from the surrounding sediment"
@@ -118,8 +118,8 @@ ATTRS = {
 }
 
 
-def call(tile, resolution):
-    img = base64.b64encode(open(f"data/interim/tiles/{HOLE}/A/{tile}.jpg", "rb").read()).decode()
+def call(tile, resolution, hole=HOLE):
+    img = base64.b64encode(open(f"data/interim/tiles/{hole}/A/{tile}.jpg", "rb").read()).decode()
     body = {"model": MODEL,
             "input": [{"type": "text", "text": CONTEXT["A"] + "\n"},
                       {"type": "image", "mime_type": "image/jpeg", "data": img, "resolution": resolution}],
@@ -137,8 +137,8 @@ def call(tile, resolution):
     return r.json(), None, lat
 
 
-def run(tiles, resolution, max_usd):
-    name = f"{HOLE}_A_{resolution}_{AVERSION}"
+def run(tiles, resolution, max_usd, hole=HOLE):
+    name = f"{hole}_A_{resolution}_{AVERSION}"
     out = f"results/raw/{name}"
     os.makedirs(out, exist_ok=True)
     json.dump({"model": MODEL, "context": CONTEXT["A"], "questions": ATTRS}, open(f"{out}/_protocol.json", "w"),
@@ -148,7 +148,7 @@ def run(tiles, resolution, max_usd):
         f = f"{out}/{t}.json"
         if os.path.exists(f):
             continue
-        resp, err, lat = call(t, resolution)
+        resp, err, lat = call(t, resolution, hole)
         row = log_usage(name, t, "A", resolution, len(ATTRS), resp, err, lat)
         if resp:
             json.dump(resp, open(f, "w"))
@@ -172,6 +172,7 @@ if __name__ == "__main__":
     pp.add_argument("tiles", nargs="+")
     pp.add_argument("--resolution", default="high")
     pr = sub.add_parser("run")
+    pr.add_argument("--hole", default=HOLE)
     pr.add_argument("--resolution", default="high")
     pr.add_argument("--limit", type=int, default=0)
     pr.add_argument("--max-usd", type=float, default=1.0)
@@ -185,7 +186,7 @@ if __name__ == "__main__":
                 for k, v in resp["answers"].items():
                     print(f"  {k:20s} {v.get('noul', v.get('score', v.get('choice')))}")
     else:
-        tiles = pd.read_csv(TILES).tile
+        tiles = pd.read_csv(f"data/interim/tiles_{a.hole}.csv").tile
         if a.limit:
             tiles = tiles.sample(a.limit, random_state=0)
-        run(tiles, a.resolution, a.max_usd)
+        run(tiles, a.resolution, a.max_usd, a.hole)

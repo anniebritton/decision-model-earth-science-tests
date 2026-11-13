@@ -110,6 +110,31 @@ Produced by `scripts/decide_attributes.py` (API, $0.30 for 836 tiles) and `scrip
 * Caveat: the attributes were written after viewing this hole's worst errors, so the gain needs confirming on a
   different hole before it counts.
 
+## Transfer to a Second Hole (U1430A)
+
+Full tables: [`results/transfer_U1424A_to_U1430A.md`](results/transfer_U1424A_to_U1430A.md).
+Produced by `scripts/transfer_attributes.py`; API cost $0.48 for 1,331 tiles.
+
+* Setup
+  - U1430A is a different site in the southern Japan Sea (Ulleung Basin), with 72 discrete ash intervals in 1,317.
+  - Classifiers trained on every U1424A tile, then frozen: no refitting or recalibration on U1430A.
+  - Reference: leave-one-core-out within U1430A, the best case with local labels.
+* Ash: the transfer holds and grows.
+  - Frozen attribute model: AUC 0.93 (0.89–0.96), average precision 0.62 (0.49–0.75), against 0.80 and 0.24 for the
+    direct question; Δ average precision +0.38 (0.27–0.49).
+  - Top 20% of intervals hold 88% of the ash (79–95%), against 61% for the direct question.
+  - Probabilities stay calibrated with no local fitting: ECE 0.02, mean p 0.05 against a base rate of 0.05.
+  - Within 0.02 AUC of the same-hole model (0.95), so U1424A labels carry over almost fully.
+  - Recall at false discovery rate 0.19 is about 0.42 but unstable (interval 0.00–0.64).
+  - U1430A ash is thicker (38% of beds over 5 cm, against 15%) and more often white (17 beds, against 3), which
+    explains part of the jump from U1424A; the direct question scores AUC 0.80 on both holes, so the gain over it is
+    not just an easier hole.
+* Disturbance: the frozen model reaches AUC 0.89 (0.85–0.92) and stays calibrated (ECE 0.008).
+* Lamination: does not transfer.
+  - U1424A had only 22 laminated intervals; U1430A has 244 (base rate 0.18).
+  - The frozen model underpredicts (mean p 0.02) and ranks worse (AUC 0.83) than the single `laminae` answer (0.88).
+  - Trained within U1430A it matches that single answer (AUC 0.87), so lamination needs more training examples.
+
 ## Cost
 
 | Resolution | Image tokens | Tokens per 20 cm tile, 7 questions |
@@ -161,6 +186,9 @@ uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python pandas o
 .venv/bin/python -I scripts/rescore.py
 .venv/bin/python scripts/decide_attributes.py run --resolution high
 .venv/bin/python scripts/fit_attributes.py
+.venv/bin/python -I scripts/build_tiles.py U1430A
+.venv/bin/python scripts/decide_attributes.py run --hole U1430A --resolution high
+.venv/bin/python scripts/transfer_attributes.py U1424A U1430A
 ```
 
 Data downloads (VOLCORE from PANGAEA; Exp. 346 records from Zenodo) are described in `scripts/build_tiles.py`.

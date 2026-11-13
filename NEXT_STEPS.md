@@ -31,6 +31,13 @@ See [Pilot Results](PILOT_RESULTS.md) for the baseline numbers every method must
 * Outcome: ash average precision 0.38 to 0.48, recall at FDR 0.19 from 0.05 to 0.15; AUC unchanged.
 * Attributes were designed on this hole, so confirm on a second hole (for example another Exp 346 site) next.
 
+### Transfer Test on U1430A `[x]`
+
+* Classifiers trained on U1424A, frozen, scored on U1430A ($0.48).
+* Ash transfers: AUC 0.93, average precision 0.62, 88% of ash in the top 20%, calibrated (ECE 0.02).
+* Disturbance transfers (AUC 0.89); lamination does not, for lack of training examples (22).
+* Next: train on both holes, test on a third site, and on a pre-SHIL expedition for imaging-era drift.
+
 ## Recommended Order
 
 ### 0. Gold Reference Set `[ ]`
