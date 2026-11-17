@@ -1,89 +1,123 @@
 """Charts comparing the decision model with general LLMs on cost and time, from results/estimates.csv.
 
 Usage (from the repository root): .venv/bin/python cost-comparison/scripts/charts.py
-Writes cost-comparison/results/*.png.
+Writes cost-comparison/results/cost_per_1000.png, cost_split.png, and time_per_item.png.
 
-Bars show the decision model's actual figures and the LLMs' low (no thinking) estimates; a thin line on each LLM bar
-extends to the high estimate (1,500 thinking tokens per call).
+Bars show the decision model's actual figures and each LLM's low estimate (no thinking); a thin line extends to the
+high estimate (1,500 thinking tokens per call).
 """
 import os
 
 import matplotlib.pyplot as plt
-from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 import numpy as np
 import pandas as pd
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(ROOT, "cost-comparison", "results")
 SURFACE, INK, INK2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-SERIES = [("gemini-decision-1", "Gemini Decision 1 (actual)", "#2a78d6"),
-          ("gemini-3.5-flash-lite", "Gemini 3.5 Flash-Lite (estimate)", "#eb6834"),
-          ("gemini-3.8-flash", "Gemini 3.8 Flash (estimate)", "#1baf7a")]
-TESTS = ["ocean-cores", "river-ice", "drought-reports"]
-NAMES = {"ocean-cores": "Ocean cores\n(photo tiles, 35 questions)", "river-ice": "River ice\n(webcam images, 29 questions)",
-         "drought-reports": "Drought reports\n(text, 23 questions)"}
+ORDER = ["gemini-decision-1", "gpt-6-luna", "claude-haiku-5-5", "gemini-3.5-flash-lite", "gpt-6.1-terra",
+         "gemini-3.8-flash", "claude-sonnet-5-5"]
+PROVIDER_COLOR = {"Decision model": "#2a78d6", "Google": "#eb6834", "OpenAI": "#1baf7a", "Anthropic": "#6250d6"}
+INPUT_COLOR, OUTPUT_COLOR = "#2a78d6", "#eb6834"
+TESTS = [("ocean-cores", "Ocean cores\nphoto tiles, 35 questions"), ("river-ice", "River ice\nwebcam images, 29 questions"),
+         ("drought-reports", "Drought reports\ntext, 23 questions")]
 
-plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
-                     "xtick.color": INK2, "ytick.color": INK2, "text.color": INK, "figure.facecolor": SURFACE,
+plt.rcParams.update({"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
+                     "xtick.color": INK2, "ytick.color": INK, "text.color": INK, "figure.facecolor": SURFACE,
                      "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE})
 
 
-def grouped(ax, e, col, fmt, log=False):
-    x = np.arange(len(TESTS))
-    w = 0.26
-    for i, (mdl, label, color) in enumerate(SERIES):
-        lo, hi = [], []
-        for t in TESTS:
-            g = e[(e.test == t) & (e.model == mdl)]
-            lo.append(g[g.scenario.isin(["actual", "low"])][col].iloc[0])
-            hi.append(g[g.scenario.isin(["actual", "high"])][col].iloc[0])
-        xs = x + (i - 1) * w
-        ax.bar(xs, lo, w - 0.03, color=color, label=label, zorder=2, edgecolor=SURFACE, linewidth=2)
-        for xi, a, b in zip(xs, lo, hi):
-            if b > a:
-                ax.plot([xi, xi], [a, b], color=color, lw=2, zorder=2, solid_capstyle="round")
-                ax.plot([xi - 0.05, xi + 0.05], [b, b], color=color, lw=2, zorder=2)
-            top = b if b > a else a
-            text = fmt(a) if b <= a else f"{fmt(a)}–\n{fmt(b)}"
-            ax.text(xi, top * (1.12 if log else 1.03), text, ha="center", va="bottom", fontsize=8, color=INK2)
-    ax.set_xticks(x, [NAMES[t] for t in TESTS])
-    if log:
-        ax.set_yscale("log")
-        ax.yaxis.set_major_locator(FixedLocator([0.1, 0.3, 1, 3, 10, 30, 100]))
-        ax.yaxis.set_minor_locator(NullLocator())
-        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:g}"))
-    ax.grid(axis="y", color=GRID, lw=0.8, zorder=0)
+def color(row):
+    return PROVIDER_COLOR["Decision model"] if row.model == "gemini-decision-1" else PROVIDER_COLOR[row.provider]
+
+
+def rows(e, test):
+    g = e[e.test == test]
+    lo = g[g.scenario.isin(["actual", "low"])].set_index("model").loc[ORDER]
+    hi = g[g.scenario.isin(["actual", "high"])].set_index("model").loc[ORDER]
+    return lo.reset_index(), hi.reset_index()
+
+
+def style(ax, title):
+    ax.set_title(title, loc="left", fontsize=9.5, color=INK)
+    ax.grid(axis="x", color=GRID, lw=0.8, zorder=0)
     ax.tick_params(length=0)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(0, 1.13), ncol=3, fontsize=9)
 
 
-def save(fig, name):
-    fig.savefig(os.path.join(RES, name), dpi=160, bbox_inches="tight")
+def ranged(e, col, fname, title, xlabel, fmt, log):
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    for ax, (test, name) in zip(axes, TESTS):
+        lo, hi = rows(e, test)
+        y = np.arange(len(ORDER))[::-1]
+        for yi, (_, a), (_, b) in zip(y, lo.iterrows(), hi.iterrows()):
+            c = color(a)
+            ax.barh(yi, a[col], height=0.62, color=c, zorder=2)
+            end = a[col]
+            if b[col] > a[col]:
+                ax.plot([a[col], b[col]], [yi, yi], color=c, lw=2, zorder=2, solid_capstyle="round")
+                ax.plot([b[col], b[col]], [yi - 0.18, yi + 0.18], color=c, lw=2, zorder=2)
+                end = b[col]
+            text = fmt(a[col]) if b[col] <= a[col] else f"{fmt(a[col])}–{fmt(b[col])}"
+            ax.text(end * (1.15 if log else 1.0) + (0 if log else 0.15), yi, text, va="center", fontsize=8, color=INK2)
+        ax.set_yticks(y, [lo.model_label.iloc[i] for i in range(len(ORDER))])
+        if log:
+            ax.set_xscale("log")
+            ax.xaxis.set_major_locator(FixedLocator([0.1, 0.3, 1, 3, 10, 30, 100]))
+            ax.xaxis.set_minor_locator(NullLocator())
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:g}"))
+            ax.set_xlim(0.08, 200)
+        else:
+            ax.set_xlim(0, max(hi[col]) * 1.45)
+        ax.set_xlabel(xlabel)
+        style(ax, name)
+    handles = [Patch(color=c, label=k if k == "Decision model" else f"{k} LLM") for k, c in PROVIDER_COLOR.items()]
+    handles.append(Line2D([0], [0], color=INK2, lw=2, label="range up to 1,500 thinking tokens per call"))
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 1.02), ncol=5, frameon=False, fontsize=8.5)
+    fig.suptitle(title, x=0.01, y=1.1, ha="left", fontsize=12)
+    fig.tight_layout()
+    fig.savefig(os.path.join(RES, fname), dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def split(e):
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    for ax, (test, name) in zip(axes, TESTS):
+        lo, _ = rows(e, test)
+        y = np.arange(len(ORDER))[::-1]
+        inp, out = lo.usd_input_per_item * 1000, lo.usd_output_per_item * 1000
+        ax.barh(y, inp, height=0.62, color=INPUT_COLOR, zorder=2, edgecolor=SURFACE, linewidth=1)
+        ax.barh(y, out, left=inp, height=0.62, color=OUTPUT_COLOR, zorder=2, edgecolor=SURFACE, linewidth=1)
+        for yi, a, b in zip(y, inp, out):
+            share = "" if b == 0 else f"  ({b / (a + b):.0%} output)"
+            ax.text(a + b + 0.15, yi, f"${a + b:.2f}{share}", va="center", fontsize=8, color=INK2)
+        ax.set_yticks(y, lo.model_label)
+        ax.set_xlim(0, (inp + out).max() * 1.6)
+        ax.set_xlabel("US dollars per 1,000 items, no thinking")
+        style(ax, name)
+    fig.legend(handles=[Patch(color=INPUT_COLOR, label="input tokens"), Patch(color=OUTPUT_COLOR, label="output tokens")],
+               loc="upper left", bbox_to_anchor=(0.01, 1.02), ncol=2, frameon=False, fontsize=8.5)
+    fig.suptitle("Where the cost comes from: input versus output (LLMs without thinking)", x=0.01, y=1.1, ha="left",
+                 fontsize=12)
+    fig.tight_layout()
+    fig.savefig(os.path.join(RES, "cost_split.png"), dpi=160, bbox_inches="tight")
     plt.close(fig)
 
 
 def main():
     e = pd.read_csv(os.path.join(RES, "estimates.csv"))
-
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    grouped(ax, e, "usd_per_1000", lambda v: f"${v:.2f}" if v < 10 else f"${v:.0f}", log=True)
-    ax.set_ylabel("US dollars per 1,000 items (log scale)")
-    ax.set_title("Cost per 1,000 items", loc="left", fontsize=12, pad=34)
-    save(fig, "cost_per_1000.png")
-
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    grouped(ax, e, "seconds_per_item", lambda v: f"{v:.1f} s")
-    ax.set_ylabel("Seconds per item, one request")
-    ax.set_title("Time per item", loc="left", fontsize=12, pad=34)
-    save(fig, "time_per_item.png")
-
-    fig, ax = plt.subplots(figsize=(9, 4.8))
-    grouped(ax, e, "usd_run", lambda v: f"${v:.2f}" if v < 10 else f"${v:.0f}", log=True)
-    ax.set_ylabel("US dollars for the run as done (log scale)")
-    ax.set_title("Cost of each main run (1,331 tiles; 2,553 images; 3,000 reports)", loc="left", fontsize=12, pad=34)
-    save(fig, "cost_per_run.png")
+    ranged(e, "usd_per_1000", "cost_per_1000.png", "Cost per 1,000 items, input and output included",
+           "US dollars per 1,000 items (log scale)", lambda v: f"\\${v:.2f}" if v < 10 else f"\\${v:.0f}", log=True)
+    split(e)
+    ranged(e, "seconds_per_item", "time_per_item.png", "Time per item, one request", "Seconds",
+           lambda v: f"{v:.1f} s", log=False)
+    old = os.path.join(RES, "cost_per_run.png")
+    if os.path.exists(old):
+        os.remove(old)
 
 
 if __name__ == "__main__":

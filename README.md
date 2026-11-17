@@ -33,7 +33,7 @@ In every test, the labels were the weakest part of the evaluation, because opera
 A gage record marks ice that affects measurement rather than ice in view, shipboard core descriptions miss or over-call thin layers, and drought reporters check impact boxes they never mention in their reports.
 Several practices follow from this experience, and [CONTRIBUTING.md](CONTRIBUTING.md) lists them in full: compare every model with a cheap baseline (the calendar, a physical measurement, or the current operational product), hold out whole sites rather than random items, write questions before seeing the test data, and include a "none of these" option in every multiple-choice question.
 
-On cost, the decision model was 6–32 times cheaper than Gemini 3.5 Flash-Lite and 22–100 times cheaper than Gemini 3.8 Flash for the same inputs and questions, because it bills no output tokens; the [cost comparison](cost-comparison/) gives the estimates and their assumptions.
+On cost, the advantage depends on the alternative: for the same inputs and questions, the decision model was only 1.3–2.0 times cheaper than the least expensive OpenAI and Anthropic models (GPT-6 Luna and Claude Haiku 5.5) when those models answer without thinking, but 13–139 times cheaper than mid-tier models such as GPT-6.1 Terra, Gemini 3.8 Flash, and Claude Sonnet 5.5, because it bills no output tokens; the [cost comparison](cost-comparison/) gives the estimates and their assumptions.
 
 ## Running a Test
 
