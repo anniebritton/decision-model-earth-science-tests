@@ -1,0 +1,12 @@
+# Large or local-only files
+data/
+**/results/raw/
+.venv/
+
+# Secrets
+.env
+.env.*
+
+# OS and Python
+.DS_Store
+__pycache__/

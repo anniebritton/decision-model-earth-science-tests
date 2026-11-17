@@ -1,0 +1,357 @@
+{
+  "run": "high_i1",
+  "n_images": 2553,
+  "n_days": 1288,
+  "day": {
+    "direct: ice present": {
+      "auc": [
+        0.8560597288560815,
+        0.8108219837436244,
+        0.897154784910592
+      ],
+      "avg_precision": [
+        0.7911879463415815,
+        0.7150371926848598,
+        0.8644687023335256
+      ],
+      "accuracy@0.5": [
+        0.8004658385093167,
+        0.7605511983948993,
+        0.841873219866007
+      ],
+      "ece": 0.0683892172009686
+    },
+    "direct: ice affecting flow": {
+      "auc": [
+        0.8530515752400252,
+        0.8001350066514887,
+        0.9018377813854186
+      ],
+      "avg_precision": [
+        0.76003958692401,
+        0.6679769876300475,
+        0.8645919000192558
+      ],
+      "accuracy@0.5": [
+        0.8004658385093167,
+        0.7603594855019601,
+        0.8393287947039365
+      ],
+      "ece": 0.10480895447875235
+    },
+    "calendar only (trained)": {
+      "auc": [
+        0.7898055676171177,
+        0.7330706227864671,
+        0.8436290319853635
+      ],
+      "avg_precision": [
+        0.713694351077687,
+        0.6303367174251029,
+        0.8143032187064457
+      ],
+      "accuracy@0.5": [
+        0.7546583850931677,
+        0.706518791020127,
+        0.8039096823969674
+      ],
+      "ece": 0.08836805694856649
+    },
+    "attributes (trained)": {
+      "auc": [
+        0.8124065228928451,
+        0.7533255762134584,
+        0.8681100392131902
+      ],
+      "avg_precision": [
+        0.7038214883742939,
+        0.6171242650466862,
+        0.8105873276265533
+      ],
+      "accuracy@0.5": [
+        0.7872670807453416,
+        0.7454006455670216,
+        0.8315614606430155
+      ],
+      "ece": 0.06208073797132013
+    },
+    "attributes + direct (trained)": {
+      "auc": [
+        0.8136030298644281,
+        0.7552958925131475,
+        0.8682146947820437
+      ],
+      "avg_precision": [
+        0.7052516452361768,
+        0.618625277474796,
+        0.8103779254028237
+      ],
+      "accuracy@0.5": [
+        0.7895962732919255,
+        0.7479162813764954,
+        0.8330911381635312
+      ],
+      "ece": 0.06624037685372013
+    },
+    "attributes + direct + calendar (trained)": {
+      "auc": [
+        0.8139938244801467,
+        0.755987663936669,
+        0.869744161475131
+      ],
+      "avg_precision": [
+        0.6996684765543499,
+        0.6130209470053887,
+        0.8052041960970747
+      ],
+      "accuracy@0.5": [
+        0.7942546583850931,
+        0.7527432261574155,
+        0.8370866358807464
+      ],
+      "ece": 0.078138983567799
+    }
+  },
+  "image": {
+    "direct: ice present": {
+      "auc": [
+        0.8510408668464406,
+        0.8057017358017016,
+        0.8920219301888144
+      ],
+      "avg_precision": [
+        0.7869960940954908,
+        0.7065607111837368,
+        0.8573119015604479
+      ],
+      "accuracy@0.5": [
+        0.7986682334508421,
+        0.7578689965424338,
+        0.8377364106136539
+      ],
+      "ece": 0.06889645591609195
+    },
+    "direct: ice affecting flow": {
+      "auc": [
+        0.8505076874880986,
+        0.7932930249240217,
+        0.8981002489196556
+      ],
+      "avg_precision": [
+        0.7576912625351951,
+        0.6615102795863418,
+        0.8542451616199693
+      ],
+      "accuracy@0.5": [
+        0.7943595769682726,
+        0.7539180368155165,
+        0.8362922009013272
+      ],
+      "ece": 0.10191802075629025
+    },
+    "calendar only (trained)": {
+      "auc": [
+        0.7880280349146482,
+        0.7286818850558371,
+        0.8454875696465142
+      ],
+      "avg_precision": [
+        0.7091776804664063,
+        0.6238375244520081,
+        0.8008226526495995
+      ],
+      "accuracy@0.5": [
+        0.7528397963180572,
+        0.7059532957171382,
+        0.8019640924995536
+      ],
+      "ece": 0.08710848725652119
+    },
+    "attributes (trained)": {
+      "auc": [
+        0.809762464910287,
+        0.7476407232364904,
+        0.8615483484864
+      ],
+      "avg_precision": [
+        0.6966124132662428,
+        0.6000642609241256,
+        0.7923072264057949
+      ],
+      "accuracy@0.5": [
+        0.7841754798276538,
+        0.7410483071219386,
+        0.8253978864272982
+      ],
+      "ece": 0.06559886950859714
+    },
+    "attributes + direct (trained)": {
+      "auc": [
+        0.810892092606129,
+        0.7491438414070849,
+        0.8641850459973301
+      ],
+      "avg_precision": [
+        0.697584320063547,
+        0.6030860801987332,
+        0.7934814225290137
+      ],
+      "accuracy@0.5": [
+        0.7845671758715237,
+        0.7416954453563444,
+        0.8262083560505256
+      ],
+      "ece": 0.06507287069354539
+    },
+    "attributes + direct + calendar (trained)": {
+      "auc": [
+        0.8114031585348624,
+        0.7507260312354848,
+        0.8652809830652551
+      ],
+      "avg_precision": [
+        0.6934993041414557,
+        0.5986028051512634,
+        0.7913149074224564
+      ],
+      "accuracy@0.5": [
+        0.7896592244418331,
+        0.7473610877218306,
+        0.8317236967422861
+      ],
+      "ece": 0.07653111431108944
+    }
+  },
+  "per_site": [
+    {
+      "site": "MI_Clinton_River_at_Moravian_Drive_at_Mount_Clemens",
+      "days": 121,
+      "estimated": 53,
+      "direct: ice present": 0.7946725860155383,
+      "attributes + direct (trained)": 0.777746947835738,
+      "calendar only (trained)": 0.6376248612652607
+    },
+    {
+      "site": "MI_East_Branch_St_Joseph_River_at_Territorial_Road_near_Waldron",
+      "days": 121,
+      "estimated": 64,
+      "direct: ice present": 0.8182565789473685,
+      "attributes + direct (trained)": 0.831140350877193,
+      "calendar only (trained)": 0.6768092105263158
+    },
+    {
+      "site": "MI_River_Rouge_at_Detroit",
+      "days": 118,
+      "estimated": 55,
+      "direct: ice present": 0.9774891774891774,
+      "attributes + direct (trained)": 0.9731601731601731,
+      "calendar only (trained)": 0.9336219336219336
+    },
+    {
+      "site": "MN_Cannon_River_at_Welch_MN",
+      "days": 120,
+      "estimated": 67,
+      "direct: ice present": 0.9785975781470009,
+      "attributes + direct (trained)": 0.9231202478175162,
+      "calendar only (trained)": 0.8859476203886228
+    },
+    {
+      "site": "MN_MISSISSIPPI_RIVER_AT_HWY_610_IN_BROOKLYN_PARK_MN",
+      "days": 121,
+      "estimated": 52,
+      "direct: ice present": 0.8556298773690079,
+      "attributes + direct (trained)": 0.8977146042363433,
+      "calendar only (trained)": 0.9570791527313267
+    },
+    {
+      "site": "MN_Thief_River_near_Thief_River_Falls",
+      "days": 116,
+      "estimated": 60,
+      "direct: ice present": 0.4922619047619048,
+      "attributes + direct (trained)": 0.3113095238095238,
+      "calendar only (trained)": 0.23928571428571427
+    },
+    {
+      "site": "NY_East_Brook_East_of_Walton",
+      "days": 46,
+      "estimated": 10,
+      "direct: ice present": 0.9444444444444444,
+      "attributes + direct (trained)": 0.9527777777777777,
+      "calendar only (trained)": 0.975
+    },
+    {
+      "site": "NY_Neversink_River_at_Neversink",
+      "days": 121,
+      "estimated": 61,
+      "direct: ice present": 0.9622950819672131,
+      "attributes + direct (trained)": 0.9459016393442623,
+      "calendar only (trained)": 0.964207650273224
+    },
+    {
+      "site": "NY_Normans_Kill_at_Albany",
+      "days": 80,
+      "estimated": 40,
+      "direct: ice present": 0.9850000000000001,
+      "attributes + direct (trained)": 0.980625,
+      "calendar only (trained)": 0.9862500000000001
+    },
+    {
+      "site": "PA_Oil_Creek_at_Rouseville",
+      "days": 82,
+      "estimated": 49,
+      "direct: ice present": 0.9913419913419913,
+      "attributes + direct (trained)": 0.9764996907854051,
+      "calendar only (trained)": 0.9962894248608535
+    },
+    {
+      "site": "WI_South_Branch_Tenmile_Creek_near_Bancroft",
+      "days": 121,
+      "estimated": 60,
+      "direct: ice present": 0.9530054644808743,
+      "attributes + direct (trained)": 0.9743169398907103,
+      "calendar only (trained)": 0.9043715846994536
+    },
+    {
+      "site": "WI_Sugar_River_near_Brodhead",
+      "days": 121,
+      "estimated": 59,
+      "direct: ice present": 0.9393110989611809,
+      "attributes + direct (trained)": 0.9409513395297977,
+      "calendar only (trained)": 0.8149261891744123
+    }
+  ],
+  "coefficients": {
+    "a_channel_like_ground": -0.2695563191917507,
+    "a_fog": -0.22843365634818957,
+    "a_surface_look:dark_liquid": -0.12681761345650516,
+    "a_floating_ice": -0.11374878146320819,
+    "a_reflections": -0.07113829690282955,
+    "a_too_dark": -0.035756820963961364,
+    "a_ice_on_structures": -0.03371988880522635,
+    "a_surface_look:mottled": -0.027328761776090737,
+    "a_snow_falling": -0.020006033784181438,
+    "a_thin_clear_ice": -0.0190431851085917,
+    "a_tracks_on_channel": -0.014986338281962776,
+    "a_channel_share": -0.01406987917825361,
+    "a_lens_obscured": 0.002599053059467952,
+    "a_surface_look:other": 0.019849675173711927,
+    "a_ripples_flow": 0.02438210368360502,
+    "a_frost_on_vegetation": 0.026138034788724125,
+    "a_surface_look:white_matte": 0.03865709748916575,
+    "a_bright_sun": 0.0722766377751443,
+    "a_surface_look:not_visible": 0.07758724335008586,
+    "a_snow_on_banks": 0.08887335336196912,
+    "a_complete_cover": 0.0924107578134635,
+    "a_image_poor": 0.11721380990157992,
+    "a_open_water": 0.13503465321833055,
+    "a_ice_jam": 0.13558632754361866,
+    "a_snow_on_channel": 0.16947999510391643,
+    "a_open_lead": 0.20389869020284015,
+    "a_view_blocked": 0.21538997618671868,
+    "a_dark_water": 0.3455755361268935,
+    "a_shore_ice": 0.39054743320443225,
+    "a_slush_texture": 0.411653748141717,
+    "a_surface_look:gray_glassy": 0.42553294639647626,
+    "a_ice_cover": 0.7932541425314104
+  }
+}
