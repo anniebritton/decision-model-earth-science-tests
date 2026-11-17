@@ -1,50 +1,56 @@
 # Literature Review: Event Layers in the Ocean Drilling Core Archive
 
-Compiled 12 November 2026 from web searches by three research agents, as grounding for [BRIEF.md](BRIEF.md).
-Items marked "(unverified)" were recalled or seen only in secondary sources; check them before citing.
+This review was compiled on 12 November 2026 from web searches by three research agents, as grounding for
+[BRIEF.md](BRIEF.md).
+Items marked "(unverified)" were recalled or seen only in secondary sources and should be checked before they are cited.
 
-## Key Findings
+## Principal Findings
 
-* Tephra already has an archive-wide catalog.
-  VOLCORE (Mahony et al. 2020) lists 34,696 visible tephra layers from DSDP through IODP Exp. 381, compiled from visual
-  core descriptions (VCDs).
-  The project's tephra contribution is an audit and extension of VOLCORE, not a first global catalog.
-* IRD, laminated versus bioturbated intervals, and turbidites have no archive-wide catalog.
-  Existing syntheses are regional, period-specific, and use different criteria.
-* No study has classified event layers across the whole archive with any method, and none has used a zero-shot or
-  vision-language model on sediment core imagery.
-* The closest ML precedent is Jasper et al. (2024): a supervised CNN counting IRD on X-ray images from one expedition
-  (Exp. 382), producing a 3.3 Myr record.
-* Human VCDs have a measured error rate for tephra: about 19% false positives and 10% false negatives
-  (Mahony et al. 2014).
-  This is the benchmark the model should be compared against, not perfect agreement.
-* Automatic tephra detection to date relies on hyperspectral, XRF, or magnetic susceptibility data, not RGB images.
-  Felsic ash often has low magnetic susceptibility, and dispersed ash (30–40 wt% of some sediments) is invisible.
-* Turbidite paleoseismology is a poor fit for drilling cores.
-  Most records come from piston and gravity cores, and the field's dispute is about correlating layers between cores,
-  not detecting them.
-  Basin-plain turbidite frequency is a better target.
-* The archive spans at least four imaging regimes (film prints, ODP MrSID line-scans, SHIL line-scans, CT on Chikyu),
-  so every result must be stratified by regime.
-* Data access is better than the brief assumed: bulk section-half images are on Globus and many expeditions are on
-  Zenodo under CC BY 4.0.
+Tephra already has an archive-wide catalog: VOLCORE (Mahony et al. 2020) lists 34,696 visible tephra layers from DSDP
+through IODP Exp. 381, compiled from visual core descriptions (VCDs).
+The project's tephra contribution is therefore an audit and extension of VOLCORE rather than a first global catalog.
+IRD, laminated versus bioturbated intervals, and turbidites, by contrast, have no archive-wide catalog, and their
+existing syntheses are regional, period-specific, and built on different criteria.
+No study has classified event layers across the whole archive with any method, and none has used a zero-shot or
+vision-language model on sediment core imagery.
+The closest ML precedent is Jasper et al. (2024), in which a supervised CNN counts IRD on X-ray images from one
+expedition (Exp. 382) to produce a 3.3 Myr record.
+
+Human VCDs have a measured error rate for tephra of about 19% false positives and 10% false negatives
+(Mahony et al. 2014), and this rate, rather than perfect agreement, is the benchmark against which the model should be
+compared.
+Automatic tephra detection to date relies on hyperspectral, XRF, or magnetic susceptibility data rather than RGB images.
+Felsic ash often has low magnetic susceptibility, and dispersed ash (30–40 wt% of some sediments) is invisible.
+
+Turbidite paleoseismology is a poor fit for drilling cores, since most records come from piston and gravity cores, and
+the field's dispute concerns correlating layers between cores rather than detecting them; basin-plain turbidite
+frequency is a better target.
+The archive spans at least four imaging regimes (film prints, ODP MrSID line-scans, SHIL line-scans, CT on Chikyu), so
+every result must be stratified by regime.
+Data access is better than the brief assumed, as bulk section-half images are on Globus and many expeditions are on
+Zenodo under CC BY 4.0.
 
 ## Gemini Decision 1
 
-* Launch confirmed: [Gemini Decisions API (Google blog)](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/),
-  11 November 2026, by Min Choi and Felix Yu (Google DeepMind).
-* Model id `gemini-decision-1`, on the Gemini Developer API (`v1beta`) and AI Studio; Google Cloud "coming soon."
-* Inputs: text, images, audio, video, and PDF, up to 256K tokens.
-  Image resolution is tunable against token cost.
-* Up to 1,000 questions per request, in three types:
-  - `noul`: yes/no
-  - `choice`: 2–255 options with normalized probabilities
-  - `score`: ordered rubric with per-level probabilities
-* No generated text; options are scored in one forward pass at 150–250 ms for contexts up to 16K tokens.
-* Pricing: $0.10 per million input tokens, output free, shared input billed once per request; a free tier exists.
-* Calibration claims are vendor benchmarks on general tasks.
-  Secondary sources quote top-1 calibration error of 0.025 (unverified; the blog shows numbers only in images).
-  Nothing guarantees calibration on core imagery, so it must be measured and likely recalibrated.
+The launch is confirmed by the [Gemini Decisions API (Google blog)](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/)
+post of 11 November 2026, by Min Choi and Felix Yu (Google DeepMind).
+The model id is `gemini-decision-1`, on the Gemini Developer API (`v1beta`) and AI Studio, with Google Cloud listed as
+"coming soon."
+It accepts text, images, audio, video, and PDF inputs, up to 256K tokens, and image resolution is tunable against token
+cost.
+
+Each request can carry up to 1,000 questions, in three types:
+
+* `noul`: yes/no
+* `choice`: 2–255 options with normalized probabilities
+* `score`: ordered rubric with per-level probabilities
+
+The model generates no text; options are scored in one forward pass at 150–250 ms for contexts up to 16K tokens.
+Pricing is $0.10 per million input tokens, with free output and shared input billed once per request, and a free tier
+exists.
+The calibration claims are vendor benchmarks on general tasks, and secondary sources quote a top-1 calibration error of
+0.025 (unverified; the blog shows numbers only in images).
+Nothing guarantees calibration on core imagery, so it must be measured and will likely need recalibration.
 
 ## Machine Learning on Core Imagery
 
@@ -61,7 +67,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
   Abundance of trace fossil *Phycosiphon incertum* in core sections measured using a convolutional neural network.
   *Sedimentary Geology* 461, 106570.
   [doi:10.1016/j.sedgeo.2023.106570](https://doi.org/10.1016/j.sedgeo.2023.106570)
-  - Semantic segmentation of standard JR section-half images (Exp. 362, U1480); the same image type the project uses.
+  - Semantic segmentation of standard JR section-half images (Exp. 362, U1480), which is the same image type the project uses.
 * Auer, G., De Vleeschouwer, D., et al. (2025).
   Automated detection and chemical characterization of anomalous grains in scientific ocean drilling legacy cores.
   EGUsphere preprint.
@@ -72,15 +78,15 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
   Quantitative estimation of bioturbation based on digital image analysis.
   *Marine Geology* 349, 55–60.
   [doi:10.1016/j.margeo.2014.01.003](https://doi.org/10.1016/j.margeo.2014.01.003)
-  - Image-analysis bioturbation estimates on Exp. 339 cores; not ML.
+  - Image-analysis bioturbation estimates on Exp. 339 cores, without ML.
 * IODP³ Exp. 506S SIGNALS Scientific Prospectus (2026).
   [piodp.copernicus.org/articles/504/1/2026](https://piodp.copernicus.org/articles/504/1/2026/)
   - Plans deep-learning segmentation of line-scan images to mask bioturbation, voids, and drilling disturbance in
     legacy North Atlantic cores.
-  - Possible collaborator or overlap.
+  - A possible collaborator, or a source of overlap.
 * South Atlantic Transect data report, *Proc. IODP* 390/393, chapter 209 (authors and DOI unverified).
   [publications.iodp.org](https://publications.iodp.org/proceedings/390_393/209/390393_209.html)
-  - 360° hard-rock imaging released as the first IODP dataset built for ML; not sediment.
+  - 360° hard-rock imaging released as the first IODP dataset built for ML, though of hard rock rather than sediment.
 * Doan, M.-L., et al. (2026).
   Real-time unwrapping of 3D X-ray CT scans for visual core description.
   *Scientific Drilling* 35, 55.
@@ -93,7 +99,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
   Detection of tephra layers in Antarctic sediment cores with hyperspectral imaging.
   *PLOS ONE* 11, e0146578.
   [doi:10.1371/journal.pone.0146578](https://doi.org/10.1371/journal.pone.0146578)
-  - The main image-based tephra precedent; needed hyperspectral data, not RGB.
+  - The main image-based tephra precedent, which needed hyperspectral data rather than RGB.
 * Jacq, K., et al. (2020).
   XRF and hyperspectral analyses as an automatic way to detect flood events in sediment cores.
   *Sedimentary Geology* (DOI unverified).
@@ -142,7 +148,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
   - Zero-shot SAM works on core-box images when a detector supplies prompts (*Applied Soft Computing*, 2026).
   - RockSAM (arXiv 2311.10865): zero-shot SAM fails on low-contrast rock CT and SEM without fine-tuning.
   - PetroMind (*Applied Computing and Geosciences*, 2026): a fine-tuned Qwen-VL for petrographic images.
-  - LithoBench (arXiv 2605.07640): multimodal models on satellite lithology, not core.
+  - LithoBench (arXiv 2605.07640): multimodal models on satellite lithology rather than core.
 * Wang, Zuo, Kreuzer (2025).
   Uncertainty quantification of deep learning algorithms for lithological mapping.
   *Mathematical Geosciences*.
@@ -286,7 +292,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
 * Bernhardt, A., et al. (2015).
   *Quaternary Science Reviews* 120, 71–92.
   [doi:10.1016/j.quascirev.2015.04.001](https://doi.org/10.1016/j.quascirev.2015.04.001)
-  - Sediment supply, not only earthquakes, controls turbidite frequency.
+  - Sediment supply, as well as earthquakes, controls turbidite frequency.
 * Howarth, J.D., et al. (2021).
   *Nature Geoscience* 14, 161–167.
   [doi:10.1038/s41561-021-00692-6](https://doi.org/10.1038/s41561-021-00692-6)
@@ -315,7 +321,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
   [doi:10.1029/2023GC011287](https://doi.org/10.1029/2023GC011287)
   - Joins DESClogik lithology to 34M physical-property measurements, 42 expeditions (2009–2019), LIMS only.
   - Ready source of weak labels aligned with physical measurements.
-* Open Core Data (Fils, Noren, Lehnert): a linked-data layer over Janus and CSDCO, not a lithology harmonization.
+* Open Core Data (Fils, Noren, Lehnert): a linked-data layer over Janus and CSDCO rather than a lithology harmonization.
 * DSDP `SCREEN` file: a computer-generated, standardized lithology classification from smear slides
   ([DSDP 1989 documentation](https://epic.awi.de/id/eprint/28907/1/DSD1989k.pdf)).
 
@@ -347,7 +353,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
 * JR laboratory instruments now sit at the Gulf Coast Repository, which still scans legacy cores.
 * Sources:
   - [LORE](https://web.iodp.tamu.edu/LORE/): live; Exps. 301, 312, and 317–403.
-  - Janus: ODP Legs 100–210 and IODP Exps. 302–311; the root returned 403, so test specific query pages.
+  - Janus: ODP Legs 100–210 and IODP Exps. 302–311; the root returned 403, so specific query pages should be tested.
   - DSDP: Initial Reports on deepseadrilling.org and [Zenodo](https://zenodo.org/communities/iodp), plus structured
     per-hole data (VCDs, smear slides, GRAPE) from the 1989 CD-ROM.
     NCEI DSDP files are unavailable as of July 2026; a mirror exists.
@@ -355,7 +361,7 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
     bulk high-resolution images, free account, roughly 200 GB–1 TB per expedition.
   - Zenodo records titled "IODP Expedition N Section-half images" and "… Visual core description", CC BY 4.0;
     [list of migrated expeditions](https://iodp.tamu.edu/database/zenodo.html).
-  - MSP and Chikyu data at [PANGAEA](https://iodp.pangaea.de/) and JAMSTEC, not LORE.
+  - MSP and Chikyu data at [PANGAEA](https://iodp.pangaea.de/) and JAMSTEC rather than LORE.
 * Licensing: IODP publications and photos are CC BY 4.0; whether Globus and LORE images carry an explicit license is
   unverified.
 * Scale: about 490 km of core in the three repositories, an upper bound of roughly 330,000 sections.
@@ -379,20 +385,22 @@ Items marked "(unverified)" were recalled or seen only in secondary sources; che
 
 ## Implications for the Brief
 
-* Reframe tephra as auditing and extending VOLCORE: post-Exp. 381 expeditions, ashy and thin layers, consistent
-  criteria, and probabilities in place of hard labels.
-* Use VOLCORE plus Mahony et al. (2014) error rates as the first test's reference: the bar is the human
-  false-positive and false-negative rates, not perfect agreement.
-* Lead with the three types that lack archive-wide catalogs (IRD, lamination, turbidites) as the novel contribution.
-* Replace turbidite paleoseismology with basin-plain turbidite frequency as the scientific target.
-* Add magnetic susceptibility, GRA density, and natural gamma tracks alongside images, since RGB alone is unproven for
-  tephra.
-* Add drilling artifacts (pipe metal, disturbance, voids) as negative classes.
-* Stratify all scoring by imaging regime, and hold out whole expeditions.
-* Candidate validation sets:
-  - Tephra: VOLCORE; Exp. 145 re-counts
-  - IRD: Jasper et al. (Exp. 382); Patterson et al. (U1361); Hodell et al. (U1308)
-  - Lamination: ODP Leg 160 sapropels; ODP 893; Moffitt et al. sites
-  - Turbidites: ODP 898A and 998 tabulations; Exp. 386 event beds
-  - General: LILY joined to physical properties
-* Check overlap with IODP³ SIGNALS before committing.
+The brief should reframe tephra as auditing and extending VOLCORE, covering post-Exp. 381 expeditions, ashy and thin
+layers, consistent criteria, and probabilities in place of hard labels.
+VOLCORE, together with the Mahony et al. (2014) error rates, should be the first test's reference, so that the
+bar is the human false-positive and false-negative rates rather than perfect agreement.
+The three types that lack archive-wide catalogs (IRD, lamination, turbidites) should lead as the novel contribution, and
+basin-plain turbidite frequency should replace turbidite paleoseismology as the scientific target.
+
+Because RGB alone is unproven for tephra, magnetic susceptibility, GRA density, and natural gamma tracks should be
+added beside the images, and drilling artifacts (pipe metal, disturbance, voids) should be added as negative classes.
+All scoring should be stratified by imaging regime, with whole expeditions held out, and overlap with IODP³ SIGNALS
+should be checked before committing.
+
+Candidate validation sets:
+
+* Tephra: VOLCORE; Exp. 145 re-counts
+* IRD: Jasper et al. (Exp. 382); Patterson et al. (U1361); Hodell et al. (U1308)
+* Lamination: ODP Leg 160 sapropels; ODP 893; Moffitt et al. sites
+* Turbidites: ODP 898A and 998 tabulations; Exp. 386 event beds
+* General: LILY joined to physical properties

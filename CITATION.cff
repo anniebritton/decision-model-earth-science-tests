@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these tests or results, please cite this repository."
+title: "Decision Model Earth Science Tests"
+authors:
+  - family-names: Britton
+    given-names: Annie
+license: MIT
+repository-code: "https://github.com/anniebritton/decision-model-earth-science-tests"
+date-released: 2026-11-17
+keywords:
+  - decision models
+  - earth science
+  - environmental science
+  - remote sensing
+  - drought
+  - river ice
+  - scientific ocean drilling

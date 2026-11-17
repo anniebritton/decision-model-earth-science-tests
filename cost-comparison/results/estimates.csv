@@ -1,0 +1,16 @@
+test,label,model,scenario,items,input_tokens,output_tokens,usd_per_item,seconds_per_item,usd_run,usd_per_1000
+ocean-cores,Ocean cores (core photo tiles),gemini-decision-1,actual,1331,3632.0,0.0,0.00036306754320060116,0.934,0.48324290000000014,0.36306754320060114
+ocean-cores,Ocean cores (core photo tiles),gemini-3.5-flash-lite,low,1331,2968.0,486.0,0.0021054,2.22,2.8022874,2.1054
+ocean-cores,Ocean cores (core photo tiles),gemini-3.5-flash-lite,high,1331,2968.0,1986.0,0.005855399999999999,7.22,7.793537399999999,5.8553999999999995
+ocean-cores,Ocean cores (core photo tiles),gemini-3.8-flash,low,1331,2968.0,486.0,0.008097,3.43,10.777107,8.097
+ocean-cores,Ocean cores (core photo tiles),gemini-3.8-flash,high,1331,2968.0,1986.0,0.019347,10.93,25.750857,19.347
+river-ice,River ice (webcam images),gemini-decision-1,actual,2553,3050.0,0.0,0.0003047997649823737,1.111,0.7781538,0.3047997649823737
+river-ice,River ice (webcam images),gemini-3.5-flash-lite,low,2553,2522.0,431.0,0.0018341,2.0366666666666666,4.6824573,1.8341
+river-ice,River ice (webcam images),gemini-3.5-flash-lite,high,2553,2522.0,1931.0,0.005584100000000001,7.036666666666666,14.256207300000002,5.5841
+river-ice,River ice (webcam images),gemini-3.8-flash,low,2553,2522.0,431.0,0.0070155,3.155,17.9105715,7.0155
+river-ice,River ice (webcam images),gemini-3.8-flash,high,2553,2522.0,1931.0,0.0182655,10.655,46.6318215,18.2655
+drought-reports,Drought reports (text),gemini-decision-1,actual,3000,1497.0,0.0,0.00015113976666666668,0.341,0.4534193,0.15113976666666668
+drought-reports,Drought reports (text),gemini-3.5-flash-lite,low,3000,1067.0,283.0,0.0010275999999999998,1.5433333333333334,3.0827999999999993,1.0275999999999998
+drought-reports,Drought reports (text),gemini-3.5-flash-lite,high,3000,1067.0,1783.0,0.004777600000000001,6.543333333333333,14.332800000000002,4.7776000000000005
+drought-reports,Drought reports (text),gemini-3.8-flash,low,3000,1067.0,283.0,0.003723,2.415,11.169,3.7230000000000003
+drought-reports,Drought reports (text),gemini-3.8-flash,high,3000,1067.0,1783.0,0.014973,9.915,44.919000000000004,14.973
