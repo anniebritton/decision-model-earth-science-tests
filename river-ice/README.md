@@ -35,7 +35,7 @@ Full tables: [fit](results/high_i1_fit.md) and [timing](results/high_i1_timing.m
 ## Interpretation
 
 * Ice is a familiar visual concept, so the direct question is already strong.
-  - Breaking the question into small observable attributes helped in our core-image test, where the target
+  - Breaking the question into small observable attributes helped in the [core-image test](../ocean-cores/), where the target
     (volcanic ash layers in sediment photos) needs specialist knowledge.
   - Here it adds nothing, and with only 12 camera views the trained model picks up site-specific cues.
 * The label is "the gage record was estimated," not "ice is visible."

@@ -12,6 +12,7 @@ and reports cost alongside accuracy.
 
 | Test | Data | Question | Status |
 |---|---|---|---|
+| [Ocean drilling cores](ocean-cores/) | IODP Expedition 346 core photographs, 2 holes | Where are the volcanic ash layers? | Two-hole transfer test done |
 | [River ice](river-ice/) | USGS stream-gage webcams, 12 sites, winter 2024–25 | Is ice affecting flow at this gage? | Pilot done |
 
 ## Two Ways to Ask
@@ -25,7 +26,7 @@ and reports cost alongside accuracy.
 * Ask directly when the concept is familiar.
   - River ice: the direct question reached AUC 0.86 with no training; trained attributes reached 0.81.
 * Break the question down when the concept needs specialist knowledge.
-  - Volcanic ash layers in ocean-drilling core photos (a separate study): the direct question plateaued at AUC 0.80,
+  - [Volcanic ash layers](ocean-cores/) in ocean-drilling core photos: the direct question plateaued at AUC 0.80,
     while 39 attribute questions plus a classifier reached AUC 0.93 on a hole it was not trained on.
 * Labels are the hardest part.
   Operational records rarely record what is visible in the image: a gage record marks ice that affects
