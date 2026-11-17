@@ -56,6 +56,7 @@ TESTS = {
     "ocean-cores": ("U1430A_A_high_a1", "Ocean cores (core photo tiles)"),
     "river-ice": ("high_i1", "River ice (webcam images)"),
     "drought-reports": ("r1", "Drought reports (text)"),
+    "newspaper-drought": ("n1", "Newspaper drought (historical text)"),
 }
 
 
@@ -147,6 +148,10 @@ def items(test):
         m = load_module(test, "decide_ice")
         for _, r in pd.read_csv(os.path.join(ROOT, test, "data/images.csv")).sample(N_SAMPLE, random_state=0).iterrows():
             yield r.image_id, m.CONTEXT, os.path.join(ROOT, test, r.path), m.QUESTIONS
+    elif test == "newspaper-drought":
+        m = load_module(test, "decide_articles")
+        for _, r in pd.read_csv(os.path.join(ROOT, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
+            yield r.article_id, m.context(r), None, m.QUESTIONS
     else:
         m = load_module(test, "decide_reports")
         for _, r in pd.read_csv(os.path.join(ROOT, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():

@@ -7,13 +7,14 @@ The decision-model figures are actual, taken from each test's API usage log, whe
 
 ## Actual Spending
 
-All three tests together made 10,717 decision-model calls for $2.90 at paid-tier prices.
+All four tests together made 13,631 decision-model calls for $3.29 at paid-tier prices.
 
 | Test | Calls | Spend | Runs |
 |---|---|---|---|
 | [Ocean cores](../ocean-cores/) | 5,157 | $1.67 | 11 runs: probes, three image layouts, four resolutions, and attribute questions on two holes |
 | [River ice](../river-ice/) | 2,557 | $0.78 | 4 probes and one run of 2,553 images |
 | [Drought reports](../drought-reports/) | 3,003 | $0.45 | 3 probes and one run of 3,000 reports |
+| [Newspaper drought](../newspaper-drought/) | 2,914 | $0.39 | 3 probes and one run of 2,911 articles |
 
 The cost of each run is in [results/actual_spend.csv](results/actual_spend.csv).
 
@@ -22,31 +23,31 @@ The cost of each run is in [results/actual_spend.csv](results/actual_spend.csv).
 The table gives the cost per 1,000 items for the main run of each test, with the same inputs and the same questions for every model.
 Each LLM range runs from an answer with no thinking to an answer preceded by 1,500 thinking tokens.
 
-| Model | Ocean cores (35 questions per tile) | River ice (29 questions per image) | Drought reports (23 questions per text) |
-|---|---|---|---|
-| Gemini Decision 1 (actual) | $0.36 | $0.30 | $0.15 |
-| GPT-6 Luna | $0.60–$1.35 | $0.39–$1.14 | $0.25–$1.00 |
-| Claude Haiku 5.5 | $0.63–$1.38 | $0.47–$1.22 | $0.30–$1.05 |
-| Gemini 3.5 Flash-Lite | $2.11–$5.86 | $1.83–$5.58 | $1.03–$4.78 |
-| GPT-6.1 Terra | $6.04–$13.54 | $3.94–$11.44 | $2.48–$9.98 |
-| Gemini 3.8 Flash | $8.10–$19.35 | $7.02–$18.27 | $3.72–$14.97 |
-| Claude Sonnet 5.5 | $12.68–$27.68 | $9.36–$24.36 | $5.96–$20.96 |
+| Model | Ocean cores (35 questions per tile) | River ice (29 questions per image) | Drought reports (23 questions per text) | Newspapers (14 questions per article) |
+|---|---|---|---|---|
+| Gemini Decision 1 (actual) | $0.36 | $0.30 | $0.15 | $0.13 |
+| GPT-6 Luna | $0.60–$1.35 | $0.39–$1.14 | $0.25–$1.00 | $0.18–$0.93 |
+| Claude Haiku 5.5 | $0.63–$1.38 | $0.47–$1.22 | $0.30–$1.05 | $0.22–$0.97 |
+| Gemini 3.5 Flash-Lite | $2.11–$5.86 | $1.83–$5.58 | $1.03–$4.78 | $0.71–$4.46 |
+| GPT-6.1 Terra | $6.04–$13.54 | $3.94–$11.44 | $2.48–$9.98 | $1.83–$9.33 |
+| Gemini 3.8 Flash | $8.10–$19.35 | $7.02–$18.27 | $3.72–$14.97 | $2.74–$13.99 |
+| Claude Sonnet 5.5 | $12.68–$27.68 | $9.36–$24.36 | $5.96–$20.96 | $4.39–$19.39 |
 
-For the three main runs together (6,884 items), the decision model cost $1.71, against an estimated $2.55–$7.72 for GPT-6 Luna, $2.93–$8.10 for Claude Haiku 5.5, $10.57–$36.38 for Gemini 3.5 Flash-Lite, $25.53–$77.16 for GPT-6.1 Terra, $39.86–$117.30 for Gemini 3.8 Flash, and $58.65–$161.91 for Claude Sonnet 5.5.
+For the four main runs together (9,795 items), the decision model cost $2.10, against an estimated $3.09–$10.43 for GPT-6 Luna, $3.57–$10.92 for Claude Haiku 5.5, $12.62–$49.36 for Gemini 3.5 Flash-Lite, $30.85–$104.32 for GPT-6.1 Terra, $47.84–$158.04 for Gemini 3.8 Flash, and $71.43–$218.35 for Claude Sonnet 5.5.
 
 The size of the advantage depends heavily on which LLM is the alternative.
-Against the least expensive models from OpenAI and Anthropic (GPT-6 Luna and Claude Haiku 5.5, both $0.10 per million input tokens and $0.50 per million output tokens), the decision model was only 1.3–2.0 times cheaper without thinking and 3.7–6.9 times cheaper with it.
-Against Gemini 3.5 Flash-Lite, it was 6–7 times cheaper without thinking and 16–32 times cheaper with it, and against the mid-tier models (GPT-6.1 Terra, Gemini 3.8 Flash, and Claude Sonnet 5.5), the gap widens to 13–39 times without thinking and 37–139 times with it.
+Against the least expensive models from OpenAI and Anthropic (GPT-6 Luna and Claude Haiku 5.5, both $0.10 per million input tokens and $0.50 per million output tokens), the decision model was only 1.3–2.0 times cheaper without thinking and 3.7–7.2 times cheaper with it.
+Against Gemini 3.5 Flash-Lite, it was 5–7 times cheaper without thinking and 16–33 times cheaper with it, and against the mid-tier models (GPT-6.1 Terra, Gemini 3.8 Flash, and Claude Sonnet 5.5), the gap widens to 13–39 times without thinking and 37–145 times with it.
 
 ![Input versus output cost](results/cost_split.png)
 
 The difference comes from output.
-The decision model uses more input tokens than an LLM, since each question costs about 110 tokens, but it does not bill output; an LLM, by contrast, must write out every answer as JSON (283–583 tokens here) and usually reasons first, and output is billed at five to eight times the input rate.
+The decision model uses more input tokens than an LLM, since each question costs about 110 tokens, but it does not bill output; an LLM, by contrast, must write out every answer as JSON (158–583 tokens here) and usually reasons first, and output is billed at five to eight times the input rate.
 Output accounted for 40–69% of each LLM's cost without thinking and 73–93% with it.
 
 ![Time per item](results/time_per_item.png)
 
-The median time per request was 0.3–1.1 seconds for the decision model, against an estimated 1.5–4.9 seconds for the LLMs without thinking and 6.5–14.9 seconds with it.
+The median time per request was 0.3–1.1 seconds for the decision model, against an estimated 1.1–4.9 seconds for the LLMs without thinking and 6.1–14.9 seconds with it.
 
 ## At Archive Scale
 
@@ -97,7 +98,7 @@ Finally, the OpenAI and Anthropic input counts are estimates that could differ f
 
 ## Reproduce
 
-From the repository root, with the three tests' data downloaded:
+From the repository root, with the four tests' data downloaded:
 
 ```sh
 .venv/bin/python cost-comparison/scripts/estimate.py   # free: token counts only

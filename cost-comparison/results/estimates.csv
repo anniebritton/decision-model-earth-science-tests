@@ -38,3 +38,16 @@ drought-reports,Drought reports (text),claude-haiku-5-5,low,3000,1280.0,340,0.00
 drought-reports,Drought reports (text),claude-haiku-5-5,high,3000,1280.0,1840,0.00012804,0.0009197999999999999,6.731999999999999,Claude Haiku 5.5,Anthropic,0.00104784,3.14352,1.0478399999999999,0.8778057718735685
 drought-reports,Drought reports (text),claude-sonnet-5-5,low,3000,1280.0,340,0.0025608,0.0033959999999999997,3.264,Claude Sonnet 5.5,Anthropic,0.0059568,17.8704,5.9568,0.5701047542304593
 drought-reports,Drought reports (text),claude-sonnet-5-5,high,3000,1280.0,1840,0.0025608,0.018396,13.264,Claude Sonnet 5.5,Anthropic,0.020956799999999998,62.87039999999999,20.956799999999998,0.8778057718735686
+newspaper-drought,Newspaper drought (historical text),gemini-decision-1,actual,2911,1345.0,0,0.0001337230504981106,0.0,0.337,Gemini Decision 1,Google,0.0001337230504981106,0.3892678,0.13372305049811062,0.0
+newspaper-drought,Newspaper drought (historical text),gemini-3.5-flash-lite,low,2911,1039.0,158,0.0003117,0.000395,1.1266666666666665,Gemini 3.5 Flash-Lite,Google,0.0007067,2.0572037,0.7067,0.5589358992500354
+newspaper-drought,Newspaper drought (historical text),gemini-3.5-flash-lite,high,2911,1039.0,1658,0.0003117,0.004145,6.126666666666666,Gemini 3.5 Flash-Lite,Google,0.0044567,12.9734537,4.4567,0.9300603585612673
+newspaper-drought,Newspaper drought (historical text),gemini-3.8-flash,low,2911,1039.0,158,0.0015585,0.001185,1.79,Gemini 3.8 Flash,Google,0.0027435000000000003,7.986328500000001,2.7435000000000005,0.4319300164024057
+newspaper-drought,Newspaper drought (historical text),gemini-3.8-flash,high,2911,1039.0,1658,0.0015585,0.012435,9.29,Gemini 3.8 Flash,Google,0.013993499999999999,40.7350785,13.9935,0.888626862471862
+newspaper-drought,Newspaper drought (historical text),gpt-6-luna,low,2911,1039.0,158,0.0001039,7.9e-05,1.1266666666666665,GPT-6 Luna,OpenAI,0.0001829,0.5324219,0.1829,0.43193001640240564
+newspaper-drought,Newspaper drought (historical text),gpt-6-luna,high,2911,1039.0,1658,0.0001039,0.000829,6.126666666666666,GPT-6 Luna,OpenAI,0.0009329,2.7156719,0.9329,0.888626862471862
+newspaper-drought,Newspaper drought (historical text),gpt-6.1-terra,low,2911,1039.0,158,0.001039,0.00079,1.79,GPT-6.1 Terra,OpenAI,0.001829,5.324218999999999,1.829,0.4319300164024057
+newspaper-drought,Newspaper drought (historical text),gpt-6.1-terra,high,2911,1039.0,1658,0.001039,0.00829,9.29,GPT-6.1 Terra,OpenAI,0.009329,27.156719000000002,9.329,0.888626862471862
+newspaper-drought,Newspaper drought (historical text),claude-haiku-5-5,low,2911,1247.0,190,0.00012468,9.48e-05,1.232,Claude Haiku 5.5,Anthropic,0.00021948,0.63890628,0.21948,0.4319300164024057
+newspaper-drought,Newspaper drought (historical text),claude-haiku-5-5,high,2911,1247.0,1690,0.00012468,0.0008447999999999999,6.231999999999999,Claude Haiku 5.5,Anthropic,0.00096948,2.82215628,0.96948,0.8713949746255724
+newspaper-drought,Newspaper drought (historical text),claude-sonnet-5-5,low,2911,1247.0,190,0.0024936,0.001896,2.2640000000000002,Claude Sonnet 5.5,Anthropic,0.0043896,12.7781256,4.3896,0.4319300164024057
+newspaper-drought,Newspaper drought (historical text),claude-sonnet-5-5,high,2911,1247.0,1690,0.0024936,0.016896,12.264,Claude Sonnet 5.5,Anthropic,0.0193896,56.4431256,19.3896,0.8713949746255726

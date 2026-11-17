@@ -23,7 +23,8 @@ ORDER = ["gemini-decision-1", "gpt-6-luna", "claude-haiku-5-5", "gemini-3.5-flas
 PROVIDER_COLOR = {"Decision model": "#2a78d6", "Google": "#eb6834", "OpenAI": "#1baf7a", "Anthropic": "#6250d6"}
 INPUT_COLOR, OUTPUT_COLOR = "#2a78d6", "#eb6834"
 TESTS = [("ocean-cores", "Ocean cores\nphoto tiles, 35 questions"), ("river-ice", "River ice\nwebcam images, 29 questions"),
-         ("drought-reports", "Drought reports\ntext, 23 questions")]
+         ("drought-reports", "Drought reports\ntext, 23 questions"),
+         ("newspaper-drought", "Newspapers, 1931–1941\nhistorical text, 14 questions")]
 
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK, "text.color": INK, "figure.facecolor": SURFACE,
@@ -50,7 +51,7 @@ def style(ax, title):
 
 
 def ranged(e, col, fname, title, xlabel, fmt, log):
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.4), sharey=True)
     for ax, (test, name) in zip(axes, TESTS):
         lo, hi = rows(e, test)
         y = np.arange(len(ORDER))[::-1]
@@ -85,7 +86,7 @@ def ranged(e, col, fname, title, xlabel, fmt, log):
 
 
 def split(e):
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.4), sharey=True)
     for ax, (test, name) in zip(axes, TESTS):
         lo, _ = rows(e, test)
         y = np.arange(len(ORDER))[::-1]
