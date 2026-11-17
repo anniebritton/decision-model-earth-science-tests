@@ -1,10 +1,10 @@
 """Charts comparing the decision model with general LLMs on cost and time, from results/estimates.csv.
 
 Usage (from the repository root): .venv/bin/python cost-comparison/scripts/charts.py
-Writes cost-comparison/results/cost_per_1000.png, cost_split.png, and time_per_item.png.
+Writes cost-comparison/results/cost_per_1000.png, cost_cheapest.png, cost_split.png, and time_per_item.png.
 
 Bars show the decision model's actual figures and each LLM's low estimate (no thinking); a thin line extends to the
-high estimate (1,500 thinking tokens per call).
+high estimate (1,500 thinking tokens per call). All axes are linear and shared across the panels of a figure.
 """
 import os
 
@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from matplotlib.ticker import FixedLocator, FuncFormatter, NullLocator
+from matplotlib.ticker import FuncFormatter
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 RES = os.path.join(ROOT, "cost-comparison", "results")
@@ -50,11 +50,16 @@ def style(ax, title):
         ax.spines[s].set_visible(False)
 
 
-def ranged(e, col, fname, title, xlabel, fmt, log):
-    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.4), sharey=True)
+def ranged(e, col, fname, title, xlabel, fmt, models=ORDER, multiples=False):
+    """One panel per test, models as rows, linear axis shared across panels so panels compare directly."""
+    fig, axes = plt.subplots(1, 4, figsize=(16.5, 0.55 * len(models) + 1.6), sharey=True, sharex=True)
+    xmax = e[e.model.isin(models)][col].max()
+    pad = xmax * 0.015
     for ax, (test, name) in zip(axes, TESTS):
         lo, hi = rows(e, test)
-        y = np.arange(len(ORDER))[::-1]
+        lo, hi = lo[lo.model.isin(models)], hi[hi.model.isin(models)]
+        base = lo[lo.model == "gemini-decision-1"][col].iloc[0]
+        y = np.arange(len(models))[::-1]
         for yi, (_, a), (_, b) in zip(y, lo.iterrows(), hi.iterrows()):
             c = color(a)
             ax.barh(yi, a[col], height=0.62, color=c, zorder=2)
@@ -64,20 +69,20 @@ def ranged(e, col, fname, title, xlabel, fmt, log):
                 ax.plot([b[col], b[col]], [yi - 0.18, yi + 0.18], color=c, lw=2, zorder=2)
                 end = b[col]
             text = fmt(a[col]) if b[col] <= a[col] else f"{fmt(a[col])}–{fmt(b[col])}"
-            ax.text(end * (1.15 if log else 1.0) + (0 if log else 0.15), yi, text, va="center", fontsize=8, color=INK2)
-        ax.set_yticks(y, [lo.model_label.iloc[i] for i in range(len(ORDER))])
-        if log:
-            ax.set_xscale("log")
-            ax.xaxis.set_major_locator(FixedLocator([0.1, 0.3, 1, 3, 10, 30, 100]))
-            ax.xaxis.set_minor_locator(NullLocator())
+            if multiples and a.model != "gemini-decision-1":
+                lo_x, hi_x = a[col] / base, b[col] / base
+                text += f"  ({lo_x:.1f}–{hi_x:.1f}×)" if hi_x < 10 else f"  ({lo_x:.0f}–{hi_x:.0f}×)"
+            ax.text(end + pad, yi, text, va="center", fontsize=7.5, color=INK2)
+        ax.set_yticks(y, list(lo.model_label))
+        ax.set_xlim(0, xmax * 1.75)
+        if xlabel.startswith("US dollars"):
             ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:g}"))
-            ax.set_xlim(0.08, 200)
-        else:
-            ax.set_xlim(0, max(hi[col]) * 1.45)
         ax.set_xlabel(xlabel)
         style(ax, name)
-    handles = [Patch(color=c, label=k if k == "Decision model" else f"{k} LLM") for k, c in PROVIDER_COLOR.items()]
-    handles.append(Line2D([0], [0], color=INK2, lw=2, label="range up to 1,500 thinking tokens per call"))
+    handles = [Patch(color=PROVIDER_COLOR["Decision model"], label="Decision model (actual)")]
+    handles += [Patch(color=PROVIDER_COLOR[p], label=f"{p} LLM (estimate)") for p in ("Google", "OpenAI", "Anthropic")
+                if e[e.model.isin(models) & (e.model != "gemini-decision-1") & (e.provider == p)].shape[0]]
+    handles.append(Line2D([0], [0], color=INK2, lw=2, label="bar: no thinking; line: up to 1,500 thinking tokens"))
     fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.01, 1.02), ncol=5, frameon=False, fontsize=8.5)
     fig.suptitle(title, x=0.01, y=1.1, ha="left", fontsize=12)
     fig.tight_layout()
@@ -111,11 +116,17 @@ def split(e):
 
 def main():
     e = pd.read_csv(os.path.join(RES, "estimates.csv"))
-    ranged(e, "usd_per_1000", "cost_per_1000.png", "Cost per 1,000 items, input and output included",
-           "US dollars per 1,000 items (log scale)", lambda v: f"\\${v:.2f}" if v < 10 else f"\\${v:.0f}", log=True)
+    usd = lambda v: f"\\${v:.2f}" if v < 10 else f"\\${v:.0f}"  # noqa: E731
+    ranged(e, "usd_per_1000", "cost_per_1000.png",
+           "Cost per 1,000 items, input and output included (multiple of the decision model's cost in brackets)",
+           "US dollars per 1,000 items", usd, multiples=True)
+    ranged(e, "usd_per_1000", "cost_cheapest.png",
+           "The close comparison: the decision model against the least expensive OpenAI and Anthropic models",
+           "US dollars per 1,000 items", usd, models=["gemini-decision-1", "gpt-6-luna", "claude-haiku-5-5"],
+           multiples=True)
     split(e)
     ranged(e, "seconds_per_item", "time_per_item.png", "Time per item, one request", "Seconds",
-           lambda v: f"{v:.1f} s", log=False)
+           lambda v: f"{v:.1f} s")
     old = os.path.join(RES, "cost_per_run.png")
     if os.path.exists(old):
         os.remove(old)
