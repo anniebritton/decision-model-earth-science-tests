@@ -56,13 +56,13 @@ Answers are averaged per state and month, months with fewer than 5 articles are 
 From this folder, with the repository's shared environment:
 
 ```sh
-../.venv/bin/python scripts/stream_articles.py 1931 1932 1933 1934 1935 1936 1937 1938 1939 1940 1941
-curl -sL -o data/pdsi_state.txt https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/climdiv-pdsist-v1.0.0-20261105
-../.venv/bin/python scripts/sample_articles.py
-../.venv/bin/python scripts/decide_articles.py run --max-usd 1.0
-../.venv/bin/python scripts/fit_articles.py
+../../.venv/bin/python scripts/stream_articles.py 1931 1932 1933 1934 1935 1936 1937 1938 1939 1940 1941
+../../.venv/bin/python scripts/sample_articles.py
+../../.venv/bin/python scripts/decide_articles.py run --max-usd 1.0
+../../.venv/bin/python scripts/fit_articles.py
 ```
 
+`sample_articles.py` downloads NOAA's newest statewide PDSI file; run `n1` used the release of 5 November 2026 (`climdiv-pdsist-v1.0.0-20261105`), and NOAA revises past values slightly with each monthly release.
 Streaming all 11 years takes about 40 minutes and downloads about 12 GB, of which only the kept articles (about 60 MB) are written to disk.
 
 ## Next Steps

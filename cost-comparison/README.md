@@ -11,10 +11,10 @@ All four tests together made 13,631 decision-model calls for $3.29 at paid-tier 
 
 | Test | Calls | Spend | Runs |
 |---|---|---|---|
-| [Ocean cores](../ocean-cores/) | 5,157 | $1.67 | 11 runs: probes, three image layouts, four resolutions, and attribute questions on two holes |
-| [River ice](../river-ice/) | 2,557 | $0.78 | 4 probes and one run of 2,553 images |
-| [Drought reports](../drought-reports/) | 3,003 | $0.45 | 3 probes and one run of 3,000 reports |
-| [Newspaper drought](../newspaper-drought/) | 2,914 | $0.39 | 3 probes and one run of 2,911 articles |
+| [Ocean cores](../experiments/ocean-cores/) | 5,157 | $1.67 | 11 runs: probes, three image layouts, four resolutions, and attribute questions on two holes |
+| [River ice](../experiments/river-ice/) | 2,557 | $0.78 | 4 probes and one run of 2,553 images |
+| [Drought reports](../experiments/drought-reports/) | 3,003 | $0.45 | 3 probes and one run of 3,000 reports |
+| [Newspaper drought](../experiments/newspaper-drought/) | 2,914 | $0.39 | 3 probes and one run of 2,911 articles |
 
 The cost of each run is in [results/actual_spend.csv](results/actual_spend.csv).
 

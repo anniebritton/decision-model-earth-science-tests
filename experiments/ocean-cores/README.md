@@ -23,4 +23,4 @@ These results suggest that the model is most useful as an inexpensive, calibrate
 
 * `scripts/`: tile rendering, API calls, scoring, attribute fitting, and the transfer test
 * `results/`: scored outputs, tables, and figures (raw API responses are not committed)
-* `data/`: downloaded images and labels, which are not committed; `scripts/build_tiles.py` describes the sources
+* `data/`: downloaded images and labels, which are not committed; `scripts/fetch_data.py` downloads them from Zenodo (IODP Expedition 346) and PANGAEA (VOLCORE)

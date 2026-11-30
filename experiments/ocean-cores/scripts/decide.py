@@ -1,6 +1,6 @@
 """Run Gemini Decision 1 over rendered core tiles, with caching and cost logging.
 
-Reads GEMINI_API_KEY from the environment. Never prints it.
+Reads GEMINI_API_KEY from the environment or a .env file (this folder or the repository root). Never prints it.
 
 Usage:
   python -I scripts/decide.py probe TILE_ID              cost probe: one tile at every resolution and question set
@@ -133,10 +133,11 @@ QUESTIONS = {
 
 def key():
     k = os.environ.get("GEMINI_API_KEY")
-    if not k and os.path.exists(".env"):
-        for line in open(".env"):
-            if line.startswith("GEMINI_API_KEY="):
-                k = line.strip().split("=", 1)[1]
+    for env in (".env", "../../.env"):  # this experiment's folder, then the repository root
+        if not k and os.path.exists(env):
+            for line in open(env):
+                if line.startswith("GEMINI_API_KEY="):
+                    k = line.strip().split("=", 1)[1]
     if not k:
         sys.exit("GEMINI_API_KEY is not set")
     return k

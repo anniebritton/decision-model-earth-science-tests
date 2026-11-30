@@ -12,10 +12,10 @@ Ideas, questions, and new tests are welcome, and every contributor is expected t
 
 ## Structure of a Test
 
-Each test is a folder at the repository root:
+Each test is a folder under `experiments/`:
 
 ```text
-<test-name>/
+experiments/<test-name>/
   README.md          question, result, interpretation, data, method, reproduce, next steps
   scripts/           download, ask the decision model, score
   results/           tables, figures, and the API usage log (committed)

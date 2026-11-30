@@ -49,7 +49,7 @@ def load_vcd():
     src = f"{RAW}/Visual_core_description/data_by_hole/{EXP}_description_{HOLE}.XLSX"
     fixed = f"{OUT}/vcd_{HOLE}.xlsx"
     if not os.path.exists(fixed):
-        os.system(f".venv/bin/python -I scripts/fix_xlsx.py '{src}' '{fixed}'")
+        os.system(f"'{sys.executable}' -I scripts/fix_xlsx.py '{src}' '{fixed}'")
     gen = pd.read_excel(fixed, "General")
     dist = pd.read_excel(fixed, "Drilling disturbance")
     for d in (gen, dist):

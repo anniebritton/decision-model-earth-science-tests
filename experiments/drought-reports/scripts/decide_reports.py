@@ -6,7 +6,7 @@ Three groups of questions per report, in one call:
 * Direct questions: severity on the reporter's 7-step scale, and whether the text describes conditions worse than
   the county's current U.S. Drought Monitor category (given in that question's instructions)
 
-Reads GEMINI_API_KEY from the environment or .env. Never prints it.
+Reads GEMINI_API_KEY from the environment or a .env file (this folder or the repository root). Never prints it.
 
 Usage:
   python scripts/decide_reports.py probe OBJECTID [OBJECTID ...]
@@ -100,10 +100,11 @@ def context(r):
 
 def key():
     k = os.environ.get("GEMINI_API_KEY")
-    if not k and os.path.exists(".env"):
-        for line in open(".env"):
-            if line.startswith("GEMINI_API_KEY="):
-                k = line.strip().split("=", 1)[1]
+    for env in (".env", "../../.env"):  # this experiment's folder, then the repository root
+        if not k and os.path.exists(env):
+            for line in open(env):
+                if line.startswith("GEMINI_API_KEY="):
+                    k = line.strip().split("=", 1)[1]
     if not k:
         sys.exit("GEMINI_API_KEY is not set")
     return k

@@ -27,6 +27,7 @@ import requests
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+EXP = os.path.join(ROOT, "experiments")
 OUT = os.path.join(ROOT, "cost-comparison", "results")
 API = "https://generativelanguage.googleapis.com/v1beta/models"
 N_SAMPLE = 15
@@ -80,14 +81,17 @@ def anthropic_image_tokens(w, h):
 
 
 def key():
-    for line in open(os.path.join(ROOT, ".env")):
+    if os.environ.get("GEMINI_API_KEY"):
+        return os.environ["GEMINI_API_KEY"]
+    env = os.path.join(ROOT, ".env")
+    for line in open(env) if os.path.exists(env) else []:
         if line.startswith("GEMINI_API_KEY="):
             return line.strip().split("=", 1)[1]
     sys.exit("GEMINI_API_KEY is not set")
 
 
 def load_module(folder, name):
-    sys.path.insert(0, os.path.join(ROOT, folder, "scripts"))
+    sys.path.insert(0, os.path.join(EXP, folder, "scripts"))
     return importlib.import_module(name)
 
 
@@ -141,21 +145,21 @@ def items(test):
     """Yield (item_id, context_text, image_path or None, questions) for a sample of the test's items."""
     if test == "ocean-cores":
         m = load_module(test, "decide_attributes")
-        tiles = pd.read_csv(os.path.join(ROOT, test, "data/interim/tiles_U1430A.csv")).tile.sample(N_SAMPLE,
+        tiles = pd.read_csv(os.path.join(EXP, test, "data/interim/tiles_U1430A.csv")).tile.sample(N_SAMPLE,
                                                                                                     random_state=0)
         for t in tiles:
-            yield t, m.CONTEXT["A"], os.path.join(ROOT, test, f"data/interim/tiles/U1430A/A/{t}.jpg"), m.ATTRS
+            yield t, m.CONTEXT["A"], os.path.join(EXP, test, f"data/interim/tiles/U1430A/A/{t}.jpg"), m.ATTRS
     elif test == "river-ice":
         m = load_module(test, "decide_ice")
-        for _, r in pd.read_csv(os.path.join(ROOT, test, "data/images.csv")).sample(N_SAMPLE, random_state=0).iterrows():
-            yield r.image_id, m.CONTEXT, os.path.join(ROOT, test, r.path), m.QUESTIONS
+        for _, r in pd.read_csv(os.path.join(EXP, test, "data/images.csv")).sample(N_SAMPLE, random_state=0).iterrows():
+            yield r.image_id, m.CONTEXT, os.path.join(EXP, test, r.path), m.QUESTIONS
     elif test == "newspaper-drought":
         m = load_module(test, "decide_articles")
-        for _, r in pd.read_csv(os.path.join(ROOT, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
+        for _, r in pd.read_csv(os.path.join(EXP, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
             yield r.article_id, m.context(r), None, m.QUESTIONS
     else:
         m = load_module(test, "decide_reports")
-        for _, r in pd.read_csv(os.path.join(ROOT, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
+        for _, r in pd.read_csv(os.path.join(EXP, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
             yield r.OBJECTID, m.context(r), None, m.questions(int(r.category_now))
 
 
@@ -163,7 +167,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     spend, est, counts = [], [], []
     for test, (run, label) in TESTS.items():
-        u = pd.read_csv(os.path.join(ROOT, test, "results/usage.csv"))
+        u = pd.read_csv(os.path.join(EXP, test, "results/usage.csv"))
         for r, g in u.groupby("run"):
             spend.append({"test": test, "run": r, "calls": len(g), "input_tokens": int(g.input_tokens.sum()),
                           "usd": g.usd_paid_tier.sum(), "median_latency_s": g.latency_s.median()})

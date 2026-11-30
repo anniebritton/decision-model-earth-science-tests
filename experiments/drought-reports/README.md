@@ -50,9 +50,9 @@ Intervals are 95% bootstrap intervals over state-months.
 From this folder, with the repository's shared environment:
 
 ```sh
-../.venv/bin/python scripts/fetch_data.py
-../.venv/bin/python scripts/decide_reports.py run --max-usd 1.0
-../.venv/bin/python scripts/fit_reports.py
+../../.venv/bin/python scripts/fetch_data.py
+../../.venv/bin/python scripts/decide_reports.py run --max-usd 1.0
+../../.venv/bin/python scripts/fit_reports.py
 ```
 
 ## Next Steps

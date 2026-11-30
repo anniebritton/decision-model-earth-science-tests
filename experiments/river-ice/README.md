@@ -55,11 +55,11 @@ Day-level scores average the log-odds of each day's two images, and intervals ar
 From this folder, with the repository's shared environment:
 
 ```sh
-../.venv/bin/python scripts/select_sites.py
-../.venv/bin/python scripts/fetch_images.py      # about 190 MB of images into data/
-../.venv/bin/python scripts/decide_ice.py run --max-usd 1.5
-../.venv/bin/python scripts/fit_ice.py
-../.venv/bin/python scripts/timing_ice.py
+../../.venv/bin/python scripts/select_sites.py
+../../.venv/bin/python scripts/fetch_images.py      # about 190 MB of images into data/
+../../.venv/bin/python scripts/decide_ice.py run --max-usd 1.5
+../../.venv/bin/python scripts/fit_ice.py
+../../.venv/bin/python scripts/timing_ice.py
 ```
 
 `GEMINI_API_KEY` is read from the environment or from a `.env` file in this folder.

@@ -5,14 +5,16 @@ A decision model answers structured questions about an input (yes or no, multipl
 Each test pairs open data with an existing source of labels, holds out whole sites, holes, or years to check whether results transfer, and reports cost alongside accuracy.
 All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $3.29.
 
+![One real example from each experiment: the input, the question, the model's probability, and what the existing record says](docs/header.png)
+
 ## Tests
 
 | Test | Data | Question | Status |
 |---|---|---|---|
-| [Ocean drilling cores](ocean-cores/) | IODP Expedition 346 core photographs, 2 holes | Where are the volcanic ash layers? | Two-hole transfer test done |
-| [River ice](river-ice/) | USGS stream-gage webcams, 12 sites, winter 2024–25 | Is ice affecting flow at this gage? | Pilot done |
-| [Drought reports](drought-reports/) | 3,000 public drought condition reports (text), 2018–2026 | Which reports say the drought map is behind? | Pilot done |
-| [Newspaper drought](newspaper-drought/) | 2,911 newspaper articles from North Dakota, Montana, and Minnesota, 1931–1941 | Did local newspapers report the droughts that instruments measured? | Pilot done |
+| [Ocean drilling cores](experiments/ocean-cores/) | IODP Expedition 346 core photographs, 2 holes | Where are the volcanic ash layers? | Two-hole transfer test done |
+| [River ice](experiments/river-ice/) | USGS stream-gage webcams, 12 sites, winter 2024–25 | Is ice affecting flow at this gage? | Pilot done |
+| [Drought reports](experiments/drought-reports/) | 3,000 public drought condition reports (text), 2018–2026 | Which reports say the drought map is behind? | Pilot done |
+| [Newspaper drought](experiments/newspaper-drought/) | 2,911 newspaper articles from North Dakota, Montana, and Minnesota, 1931–1941 | Did local newspapers report the droughts that instruments measured? | Pilot done |
 | [Cost and time](cost-comparison/) | Usage logs from all four tests | What would a general LLM cost for the same work? | Estimates done |
 
 ## Two Ways to Ask
@@ -25,11 +27,11 @@ The attribute approach instead asks many small, observable questions ("Is open w
 
 The results suggest that the better approach depends on how familiar the concept is to a general model.
 For familiar concepts, the direct question was as good as or better than the attribute approach: river ice reached a day-level AUC of 0.86 with the direct question against 0.81 with trained attributes, and drought report severity reached a Spearman correlation of 0.69 against 0.58.
-In the [newspaper test](newspaper-drought/), the direct question about local drought tracked measured drought about as well as a simple count of articles using the word "drought" (Spearman 0.51 against 0.48), so for a concept that writers name directly, the decision model's value lies less in detection than in the distinctions it adds, such as local versus distant drought, relief, and dust.
-For a concept that requires specialist knowledge, the attribute approach was clearly better: volcanic ash layers in [ocean drilling core photographs](ocean-cores/) plateaued at an AUC of 0.80 with the direct question, while 39 attribute questions and a classifier reached 0.93 on a hole the classifier had not seen.
+In the [newspaper test](experiments/newspaper-drought/), the direct question about local drought tracked measured drought about as well as a simple count of articles using the word "drought" (Spearman 0.51 against 0.48), so for a concept that writers name directly, the decision model's value lies less in detection than in the distinctions it adds, such as local versus distant drought, relief, and dust.
+For a concept that requires specialist knowledge, the attribute approach was clearly better: volcanic ash layers in [ocean drilling core photographs](experiments/ocean-cores/) plateaued at an AUC of 0.80 with the direct question, while 39 attribute questions and a classifier reached 0.93 on a hole the classifier had not seen.
 
 Decision-model answers can also add to an existing operational product rather than replace a human step.
-In the [drought report test](drought-reports/), adding report answers to the current U.S. Drought Monitor state raised the AUC for predicting that a county's rating would worsen within four weeks from 0.72 to 0.77, a modest but consistent gain (95% interval for the difference, 0.02–0.08).
+In the [drought report test](experiments/drought-reports/), adding report answers to the current U.S. Drought Monitor state raised the AUC for predicting that a county's rating would worsen within four weeks from 0.72 to 0.77, a modest but consistent gain (95% interval for the difference, 0.02–0.08).
 
 In every test, the labels were the weakest part of the evaluation, because operational records rarely describe what is visible in the image or written in the text.
 A gage record marks ice that affects measurement rather than ice in view, shipboard core descriptions miss or over-call thin layers, drought reporters check impact boxes they never mention in their reports, and the set of digitized newspapers changes from year to year.
@@ -37,17 +39,51 @@ Several practices follow from this experience, and [CONTRIBUTING.md](CONTRIBUTIN
 
 On cost, the advantage depends on the alternative: for the same inputs and questions, the decision model was only 1.3–2.0 times cheaper than the least expensive OpenAI and Anthropic models (GPT-6 Luna and Claude Haiku 5.5) when those models answer without thinking, but 13–145 times cheaper than mid-tier models such as GPT-6.1 Terra, Gemini 3.8 Flash, and Claude Sonnet 5.5, because it bills no output tokens; the [cost comparison](cost-comparison/) gives the estimates and their assumptions.
 
-## Running a Test
+## Repository Layout
 
-Each folder has its own README with data sources, method, results, and commands.
-The tests share one Python environment at the repository root:
-
-```sh
-uv venv && uv pip install pandas numpy scikit-learn requests matplotlib pillow
+```text
+experiments/
+  ocean-cores/         volcanic ash layers in core photographs (images)
+  river-ice/           ice on rivers in stream-gage webcam images (images)
+  drought-reports/     public drought condition reports (text)
+  newspaper-drought/   1930s newspapers and the Dust Bowl droughts (historical text)
+cost-comparison/       actual decision-model spend and estimated LLM cost and time for all four experiments
+docs/                  the figure at the top of this page and the script that draws it
+requirements.txt       Python packages, pinned to the versions used for the published runs
 ```
 
-Set `GEMINI_API_KEY` in the environment or in a `.env` file in the test folder.
-Downloaded data and raw API responses are not committed; each test's scripts download and regenerate them.
+Each experiment folder has the same parts:
+
+* `README.md`: question, result, interpretation, data, method, and the commands to reproduce it
+* `scripts/`: download the data, ask the decision model, and score the answers
+* `results/`: tables, figures, and the API usage log, all committed
+* `data/` and `results/raw/`: downloaded inputs and raw API responses, which are not committed and which the scripts recreate
+
+## Reproducing the Results
+
+Every number in the repository can be regenerated from open data and the committed scripts with a Gemini API key.
+Set up the shared environment once, from the repository root:
+
+```sh
+uv venv --python 3.13 && uv pip install -r requirements.txt
+echo "GEMINI_API_KEY=your-key" > .env
+```
+
+The scripts read the key from the `GEMINI_API_KEY` environment variable or from a `.env` file at the repository root or in the experiment's folder; git ignores `.env`, and no script prints the key.
+Then follow the Reproduce section of each experiment's README, which runs from that experiment's folder.
+The download steps need no key, and the scoring steps make no API calls.
+
+Rerunning the decision-model calls costs about what the original runs cost (the table below), and the main run scripts take a `--max-usd` spending cap.
+Some inputs are live public records, so a rerun can differ slightly from the published results: drought reports can be edited or withdrawn, USGS webcam archives can change, and NOAA republishes the drought index each month with small revisions.
+
+| Experiment | Download | API cost to rerun |
+|---|---|---|
+| [Ocean cores](experiments/ocean-cores/) | about 1.4 GB of core photographs and labels (3.4 GB on disk after tiling) | $1.67 for every run, or $0.79 for the two-hole attribute test alone |
+| [River ice](experiments/river-ice/) | about 190 MB of webcam images | $0.78 |
+| [Drought reports](experiments/drought-reports/) | about 190 MB, mostly Drought Monitor county statistics | $0.45 |
+| [Newspaper drought](experiments/newspaper-drought/) | about 12 GB streamed, 60 MB kept | $0.39 |
+
+The [cost comparison](cost-comparison/) makes no paid calls; it reads the usage logs and counts tokens with Google's free `countTokens` endpoint, which also needs the key.
 
 ## Contributing, License, and Citation
 

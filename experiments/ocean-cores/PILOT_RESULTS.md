@@ -193,21 +193,21 @@ Throughput is 0.5–2.5 s per call; the free tier allows 50,000 tokens per minut
 
 ```sh
 # From this folder, with the shared environment at the repository root (see the top-level README)
-uv pip install --python ../.venv openpyxl
-../.venv/bin/python -I scripts/build_tiles.py U1424A
-../.venv/bin/python -I scripts/decide.py probe 346-U1424A-2H-1-080
-../.venv/bin/python -I scripts/decide.py run --variant A --resolution ultra_high
-../.venv/bin/python scripts/decide_section.py render
-../.venv/bin/python scripts/decide_section.py run --resolution ultra_high --questions all
-../.venv/bin/python -I scripts/score.py U1424A_A_ultra_high_q1 U1424A_C_ultra_high_all_q1
-../.venv/bin/python -I scripts/cost_projection.py
-../.venv/bin/python -I scripts/rescore.py
-../.venv/bin/python scripts/decide_attributes.py run --resolution high
-../.venv/bin/python scripts/fit_attributes.py
-../.venv/bin/python -I scripts/build_tiles.py U1430A
-../.venv/bin/python scripts/decide_attributes.py run --hole U1430A --resolution high
-../.venv/bin/python scripts/transfer_attributes.py U1424A U1430A
+../../.venv/bin/python -I scripts/fetch_data.py U1424A U1430A
+../../.venv/bin/python -I scripts/build_tiles.py U1424A
+../../.venv/bin/python -I scripts/decide.py probe 346-U1424A-2H-1-080
+../../.venv/bin/python -I scripts/decide.py run --variant A --resolution ultra_high
+../../.venv/bin/python scripts/decide_section.py render
+../../.venv/bin/python scripts/decide_section.py run --resolution ultra_high --questions all
+../../.venv/bin/python -I scripts/score.py U1424A_A_ultra_high_q1 U1424A_C_ultra_high_all_q1
+../../.venv/bin/python -I scripts/cost_projection.py
+../../.venv/bin/python -I scripts/rescore.py
+../../.venv/bin/python scripts/decide_attributes.py run --resolution high
+../../.venv/bin/python scripts/fit_attributes.py
+../../.venv/bin/python -I scripts/build_tiles.py U1430A
+../../.venv/bin/python scripts/decide_attributes.py run --hole U1430A --resolution high
+../../.venv/bin/python scripts/transfer_attributes.py U1424A U1430A
 ```
 
-Data downloads (VOLCORE from PANGAEA; Exp. 346 records from Zenodo) are described in `scripts/build_tiles.py`.
-The API key is read from `GEMINI_API_KEY` or a git-ignored `.env` file.
+`scripts/fetch_data.py` downloads VOLCORE from PANGAEA and the Expedition 346 images and records from Zenodo, about 1.4 GB in all.
+The API key is read from `GEMINI_API_KEY` or a git-ignored `.env` file at the repository root or in this folder.

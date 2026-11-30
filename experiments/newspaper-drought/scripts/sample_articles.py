@@ -2,7 +2,9 @@
 
 Usage: python scripts/sample_articles.py
 Reads data/articles_<YEAR>.jsonl and data/counts_<YEAR>.csv from stream_articles.py, and data/pdsi_state.txt (NOAA
-nClimDiv statewide Palmer Drought Severity Index, climdiv-pdsist).
+nClimDiv statewide Palmer Drought Severity Index, climdiv-pdsist), which it downloads if missing.
+NOAA keeps only the newest monthly release; run n1 used climdiv-pdsist-v1.0.0-20261105, and later releases can revise
+past values slightly.
 Writes data/sample.csv (articles) and data/state_months.csv (one row per state and month, with PDSI and keyword counts).
 
 * Segment: North Dakota, Montana, and Minnesota newspapers, April to September, 1931-1941.
@@ -11,15 +13,29 @@ Writes data/sample.csv (articles) and data/state_months.csv (one row per state a
 """
 import glob
 import json
+import os
+import re
 
 import numpy as np
 import pandas as pd
+import requests
 
 STATES = {"Minnesota": "021", "Montana": "024", "North Dakota": "032"}
 YEARS = range(1931, 1942)
 MONTHS = range(4, 10)
 PER_CELL = 18
 MAX_CHARS = 2000
+CLIMDIV = "https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/"
+
+
+def fetch_pdsi():
+    if os.path.exists("data/pdsi_state.txt"):
+        return
+    name = sorted(set(re.findall(r"climdiv-pdsist-v[\d.]+-\d{8}", requests.get(CLIMDIV, timeout=60).text)))[-1]
+    print(f"downloading {name}")
+    r = requests.get(CLIMDIV + name, timeout=120)
+    r.raise_for_status()
+    open("data/pdsi_state.txt", "w").write(r.text)
 
 
 def pdsi():
@@ -36,6 +52,7 @@ def pdsi():
 
 
 def main():
+    fetch_pdsi()
     arts = []
     for f in sorted(glob.glob("data/articles_*.jsonl")):
         arts += [json.loads(line) for line in open(f)]

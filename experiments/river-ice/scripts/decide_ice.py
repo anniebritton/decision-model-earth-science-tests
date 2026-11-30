@@ -4,7 +4,7 @@ Same recipe as the IODP core pilot: many small visual questions per image, then 
 answers (scripts/fit_ice.py). Two interpretive questions (ice present, ice affecting flow) are asked in the same call
 for comparison.
 
-Reads GEMINI_API_KEY from the environment or .env. Never prints it.
+Reads GEMINI_API_KEY from the environment or a .env file (this folder or the repository root). Never prints it.
 
 Usage:
   python scripts/decide_ice.py probe IMAGE_ID [IMAGE_ID ...]
@@ -106,10 +106,11 @@ QUESTIONS = {
 
 def key():
     k = os.environ.get("GEMINI_API_KEY")
-    if not k and os.path.exists(".env"):
-        for line in open(".env"):
-            if line.startswith("GEMINI_API_KEY="):
-                k = line.strip().split("=", 1)[1]
+    for env in (".env", "../../.env"):  # this experiment's folder, then the repository root
+        if not k and os.path.exists(env):
+            for line in open(env):
+                if line.startswith("GEMINI_API_KEY="):
+                    k = line.strip().split("=", 1)[1]
     if not k:
         sys.exit("GEMINI_API_KEY is not set")
     return k
