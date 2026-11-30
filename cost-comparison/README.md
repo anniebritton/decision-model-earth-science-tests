@@ -68,7 +68,7 @@ At the per-image figures from the river-ice test, processing that year would cos
 
 ## How the Estimates Were Made
 
-* Prices are paid-tier list prices per million tokens on 17 November 2026, from the pricing pages of [Google](https://ai.google.dev/gemini-api/docs/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing), and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
+* Prices are paid-tier list prices per million tokens, first recorded on 17 November 2026 and rechecked unchanged on 30 November 2026, from the pricing pages of [Google](https://aistudio.google.com/docs/pricing), [OpenAI](https://developers.openai.com/api/docs/pricing), and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
 
   | Model | Input | Output |
   |---|---|---|
@@ -81,6 +81,7 @@ At the per-image figures from the river-ice test, processing that year would cos
   | Claude Sonnet 5.5 | $2.00 | $10.00 |
 
   Gemini 3.8 Flash is shown at its list price from 1 January 2027 ($0.75 and $3.75 until then).
+  The models released in November 2026 (GPT-6.2 Sol at $2.00 and $10.00, GPT-6.2 Astra at $8.00 and $40.00, and the Gemini 4 family at $1.50 to $4.00 input and $7.50 to $20.00 output) cost the same as or more than the mid-tier models compared here, so they would not change the comparison and are left out.
 * Gemini input tokens are exact counts from the free `countTokens` endpoint, for the real prompt (instructions, the input text or image at high media resolution, and every question with its answer format) on 15 items from each test.
 * OpenAI and Anthropic input tokens are estimates, since no credentials for their token-counting endpoints were used.
   The text portion is the Gemini count multiplied by 1.0 for OpenAI and 1.2 for Anthropic, whose current tokenizer produces more tokens per word.

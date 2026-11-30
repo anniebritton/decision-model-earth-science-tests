@@ -32,7 +32,8 @@ API = "https://generativelanguage.googleapis.com/v1beta/models"
 N_SAMPLE = 15
 GEMINI_COUNTER = "gemini-3.5-flash-lite"  # token counts are the same for the Gemini models compared here
 
-# Paid-tier list prices per million tokens on 17 November 2026, from each provider's pricing page.
+# Paid-tier list prices per million tokens on 17 November 2026 (rechecked unchanged on 30 November 2026), from each
+# provider's pricing page.
 # speed: assumed output tokens per second; overhead: assumed seconds to first token; text_factor: tokens per Gemini
 # token for text; image: rule used for image tokens.
 MODELS = {
