@@ -5,7 +5,8 @@ A decision model answers structured questions about an input (yes or no, multipl
 Each test pairs open data with an existing source of labels, holds out whole sites, holes, or years to check whether results transfer, and reports cost alongside accuracy.
 All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $3.29.
 
-![One real example from each experiment: the input, the question, the model's probability, and what the existing record says](docs/header.png)
+![Four real examples: a core photo, a river webcam image, a drought report, and a 1934 newspaper story, each with a plain-language question, the decision model's probability of yes, and the existing record it was checked against](docs/header.png)
+The questions in the figure are shortened; the exact wording is in [`docs/make_header.py`](docs/make_header.py) and in each experiment's scripts.
 
 ## Tests
 
