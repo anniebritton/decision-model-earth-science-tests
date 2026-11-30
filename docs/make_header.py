@@ -24,6 +24,7 @@ SURFACE, PAPER, INK, INK2, GRID = "#f4f2ec", "#f6f3ea", "#0b0b0b", "#52514e", "#
 ACCENT = ["#2a78d6", "#1baf7a", "#eb6834", "#6250d6"]  # one hue per card, in the palette's fixed order
 SANS = ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"]
 SERIF = ["Georgia", "DejaVu Serif"]
+MARGIN_PX = 60
 
 # Exact wording sent to the model (the cards show a shortened version).
 QUESTIONS = {
@@ -122,7 +123,12 @@ def main():
     for i, ex in enumerate(examples()):
         col, row = i % 2, i // 2
         card(fig, gx + col * (w + gx), 0.465 - row * (h + gy), w, h, ex, ACCENT[i])
-    fig.savefig(os.path.join(ROOT, "docs", "header.png"), dpi=100, facecolor=SURFACE)
+    out = os.path.join(ROOT, "docs", "header.png")
+    fig.savefig(out, dpi=100, facecolor=SURFACE)
+    img = Image.open(out)
+    framed = Image.new(img.mode, (img.width, img.height + 2 * MARGIN_PX), SURFACE)  # breathing room above and below
+    framed.paste(img, (0, MARGIN_PX))
+    framed.save(out)
 
 
 if __name__ == "__main__":
