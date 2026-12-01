@@ -7,7 +7,7 @@ The decision-model figures are actual, taken from each test's API usage log, whe
 
 ## Actual Spending
 
-All four tests together made 13,631 decision-model calls for $3.29 at paid-tier prices.
+All five tests together made 18,034 decision-model calls for $4.02 at paid-tier prices.
 
 | Test | Calls | Spend | Runs |
 |---|---|---|---|
@@ -15,6 +15,7 @@ All four tests together made 13,631 decision-model calls for $3.29 at paid-tier 
 | [River ice](../experiments/river-ice/) | 2,557 | $0.78 | 4 probes and one run of 2,553 images |
 | [Drought reports](../experiments/drought-reports/) | 3,003 | $0.45 | 3 probes and one run of 3,000 reports |
 | [Newspaper drought](../experiments/newspaper-drought/) | 2,914 | $0.39 | 3 probes and one run of 2,911 articles |
+| [Earthquake intensity](../experiments/earthquake-intensity/) | 4,403 | $0.73 | one run of 4,326 passages, plus 77 calls outside the final set (66 passages from an earlier 1916 window and 11 repeat calls) |
 
 The cost of each run is in [results/actual_spend.csv](results/actual_spend.csv).
 
@@ -23,17 +24,17 @@ The cost of each run is in [results/actual_spend.csv](results/actual_spend.csv).
 The table gives the cost per 1,000 items for the main run of each test, with the same inputs and the same questions for every model.
 Each LLM range runs from an answer with no thinking to an answer preceded by 1,500 thinking tokens.
 
-| Model | Ocean cores (35 questions per tile) | River ice (29 questions per image) | Drought reports (23 questions per text) | Newspapers (14 questions per article) |
-|---|---|---|---|---|
-| Gemini Decision 1 (actual) | $0.36 | $0.30 | $0.15 | $0.13 |
-| GPT-6 Luna | $0.60–$1.35 | $0.39–$1.14 | $0.25–$1.00 | $0.18–$0.93 |
-| Claude Haiku 5.5 | $0.63–$1.38 | $0.47–$1.22 | $0.30–$1.05 | $0.22–$0.97 |
-| Gemini 3.5 Flash-Lite | $2.11–$5.86 | $1.83–$5.58 | $1.03–$4.78 | $0.71–$4.46 |
-| GPT-6.1 Terra | $6.04–$13.54 | $3.94–$11.44 | $2.48–$9.98 | $1.83–$9.33 |
-| Gemini 3.8 Flash | $8.10–$19.35 | $7.02–$18.27 | $3.72–$14.97 | $2.74–$13.99 |
-| Claude Sonnet 5.5 | $12.68–$27.68 | $9.36–$24.36 | $5.96–$20.96 | $4.39–$19.39 |
+| Model | Ocean cores (35 questions per tile) | River ice (29 questions per image) | Drought reports (23 questions per text) | Newspapers (14 questions per article) | Earthquake accounts (18 questions per passage) |
+|---|---|---|---|---|---|
+| Gemini Decision 1 (actual) | $0.36 | $0.30 | $0.15 | $0.13 | $0.17 |
+| GPT-6 Luna | $0.60–$1.35 | $0.39–$1.14 | $0.25–$1.00 | $0.18–$0.93 | $0.24–$0.99 |
+| Claude Haiku 5.5 | $0.63–$1.38 | $0.47–$1.22 | $0.30–$1.05 | $0.22–$0.97 | $0.29–$1.04 |
+| Gemini 3.5 Flash-Lite | $2.11–$5.86 | $1.83–$5.58 | $1.03–$4.78 | $0.71–$4.46 | $0.94–$4.69 |
+| GPT-6.1 Terra | $6.04–$13.54 | $3.94–$11.44 | $2.48–$9.98 | $1.83–$9.33 | $2.43–$9.93 |
+| Gemini 3.8 Flash | $8.10–$19.35 | $7.02–$18.27 | $3.72–$14.97 | $2.74–$13.99 | $3.65–$14.90 |
+| Claude Sonnet 5.5 | $12.68–$27.68 | $9.36–$24.36 | $5.96–$20.96 | $4.39–$19.39 | $5.84–$20.84 |
 
-For the four main runs together (9,795 items), the decision model cost $2.10, against an estimated $3.09–$10.43 for GPT-6 Luna, $3.57–$10.92 for Claude Haiku 5.5, $12.62–$49.36 for Gemini 3.5 Flash-Lite, $30.85–$104.32 for GPT-6.1 Terra, $47.84–$158.04 for Gemini 3.8 Flash, and $71.43–$218.35 for Claude Sonnet 5.5.
+For the five main runs together (14,198 items), the decision model cost $2.84, against an estimated $4.16–$14.80 for GPT-6 Luna, $4.86–$15.50 for Claude Haiku 5.5, $16.78–$70.02 for Gemini 3.5 Flash-Lite, $41.56–$148.05 for GPT-6.1 Terra, $63.91–$223.63 for Gemini 3.8 Flash, and $97.12–$310.09 for Claude Sonnet 5.5.
 
 The size of the advantage depends heavily on which LLM is the alternative, and the charts use linear axes so that bar lengths show the actual differences in cost; the multiple of the decision model's cost is printed beside each bar.
 Against the least expensive models from OpenAI and Anthropic (GPT-6 Luna and Claude Haiku 5.5, both $0.10 per million input tokens and $0.50 per million output tokens), the decision model was only 1.3–2.0 times cheaper without thinking and 3.7–7.2 times cheaper with it.
@@ -101,7 +102,7 @@ Finally, the OpenAI and Anthropic input counts are estimates that could differ f
 
 ## Reproduce
 
-From the repository root, with the four tests' data downloaded:
+From the repository root, with the five tests' data downloaded:
 
 ```sh
 .venv/bin/python cost-comparison/scripts/estimate.py   # free: token counts only
