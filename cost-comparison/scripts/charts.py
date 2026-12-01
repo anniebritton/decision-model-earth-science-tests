@@ -24,7 +24,8 @@ PROVIDER_COLOR = {"Decision model": "#2a78d6", "Google": "#eb6834", "OpenAI": "#
 INPUT_COLOR, OUTPUT_COLOR = "#2a78d6", "#eb6834"
 TESTS = [("ocean-cores", "Ocean cores\nphoto tiles, 35 questions"), ("river-ice", "River ice\nwebcam images, 29 questions"),
          ("drought-reports", "Drought reports\ntext, 23 questions"),
-         ("newspaper-drought", "Newspapers, 1931–1941\nhistorical text, 14 questions")]
+         ("newspaper-drought", "Newspapers, 1931–1941\nhistorical text, 14 questions"),
+         ("earthquake-intensity", "Earthquake accounts, 1886–1959\nhistorical text, 18 questions")]
 
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK2,
                      "xtick.color": INK2, "ytick.color": INK, "text.color": INK, "figure.facecolor": SURFACE,
@@ -52,7 +53,7 @@ def style(ax, title):
 
 def ranged(e, col, fname, title, xlabel, fmt, models=ORDER, multiples=False):
     """One panel per test, models as rows, linear axis shared across panels so panels compare directly."""
-    fig, axes = plt.subplots(1, 4, figsize=(16.5, 0.55 * len(models) + 1.6), sharey=True, sharex=True)
+    fig, axes = plt.subplots(1, len(TESTS), figsize=(4.125 * len(TESTS), 0.55 * len(models) + 1.6), sharey=True, sharex=True)
     xmax = e[e.model.isin(models)][col].max()
     pad = xmax * 0.015
     for ax, (test, name) in zip(axes, TESTS):
@@ -91,7 +92,7 @@ def ranged(e, col, fname, title, xlabel, fmt, models=ORDER, multiples=False):
 
 
 def split(e):
-    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.4), sharey=True)
+    fig, axes = plt.subplots(1, len(TESTS), figsize=(4.125 * len(TESTS), 4.4), sharey=True)
     for ax, (test, name) in zip(axes, TESTS):
         lo, _ = rows(e, test)
         y = np.arange(len(ORDER))[::-1]

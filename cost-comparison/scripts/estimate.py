@@ -59,6 +59,7 @@ TESTS = {
     "river-ice": ("high_i1", "River ice (webcam images)"),
     "drought-reports": ("r1", "Drought reports (text)"),
     "newspaper-drought": ("n1", "Newspaper drought (historical text)"),
+    "earthquake-intensity": ("q1", "Earthquake intensity (historical text)"),
 }
 
 
@@ -153,6 +154,10 @@ def items(test):
         m = load_module(test, "decide_ice")
         for _, r in pd.read_csv(os.path.join(EXP, test, "data/images.csv")).sample(N_SAMPLE, random_state=0).iterrows():
             yield r.image_id, m.CONTEXT, os.path.join(EXP, test, r.path), m.QUESTIONS
+    elif test == "earthquake-intensity":
+        m = load_module(test, "decide_passages")
+        for _, r in pd.read_csv(os.path.join(EXP, test, "data/passages.csv")).sample(N_SAMPLE, random_state=0).iterrows():
+            yield r.pid, m.context(r), None, m.questions(r)
     elif test == "newspaper-drought":
         m = load_module(test, "decide_articles")
         for _, r in pd.read_csv(os.path.join(EXP, test, "data/sample.csv")).sample(N_SAMPLE, random_state=0).iterrows():
