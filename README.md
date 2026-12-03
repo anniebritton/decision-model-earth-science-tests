@@ -3,7 +3,7 @@
 This repository holds small, reproducible tests of decision models on Earth and environmental science data.
 A decision model answers structured questions about an input (yes or no, multiple choice, or a score on a scale) and returns a probability for each answer rather than free text, at a fraction of a cent per image or document.
 Each test pairs open data with an existing source of labels, holds out whole sites, holes, or years to check whether results transfer, and reports cost alongside accuracy.
-All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $4.02.
+All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $4.30.
 
 ![Four real examples: a core photo, a river webcam image, a drought report, and a 1934 newspaper story, each with a plain-language question, the decision model's probability of yes, and the existing record it was checked against](docs/header.png)
 
@@ -18,7 +18,8 @@ The questions in the figure are shortened; the exact wording is in [`docs/make_h
 | [Drought reports](experiments/drought-reports/) | 3,000 public drought condition reports (text), 2018–2026 | Which reports say the drought map is behind? | Pilot done |
 | [Newspaper drought](experiments/newspaper-drought/) | 2,911 newspaper articles from North Dakota, Montana, and Minnesota, 1931–1941 | Did local newspapers report the droughts that instruments measured? | Pilot done |
 | [Earthquake intensity](experiments/earthquake-intensity/) | 4,326 newspaper passages describing 14 earthquakes, 1886–1959 | What intensity do the described effects indicate? | Pilot done |
-| [Cost and time](cost-comparison/) | Usage logs from all five tests | What would a general LLM cost for the same work? | Estimates done |
+| [Algal blooms](experiments/algal-blooms/) | Sentinel-2 images of western Lake Erie, 202 sampled station-days, 2017–2022 | Is a cyanobacteria bloom present at this station? | Pilot done |
+| [Cost and time](cost-comparison/) | Usage logs from five tests (all but algal blooms) | What would a general LLM cost for the same work? | Estimates done |
 
 ## Two Ways to Ask
 
@@ -40,6 +41,8 @@ For this kind of problem, a decision model can draft an intensity for each town 
 
 Decision-model answers can also add to an existing operational product rather than replace a human step.
 In the [drought report test](experiments/drought-reports/), adding report answers to the current U.S. Drought Monitor state raised the AUC for predicting that a county's rating would worsen within four weeks from 0.72 to 0.77, a modest but consistent gain (95% interval for the difference, 0.02–0.08).
+Against a physical index designed for the target, the gain was smaller and not established: in the [algal bloom test](experiments/algal-blooms/), the chlorophyll index NDCI alone reached an AUC of 0.82 (mean of per-year values) for cyanobacteria blooms in Sentinel-2 images of Lake Erie, and NDCI plus natural-color answers scored 0.86, but the 95% interval for the difference (−0.02 to +0.10) includes zero and a buoy check did not repeat it.
+Showing the model red-edge false-color and index images raised its own direct answer from 0.70 to 0.80, mostly because it read the index image back.
 
 In every test, the labels were the weakest part of the evaluation, because operational records rarely describe what is visible in the image or written in the text.
 A gage record marks ice that affects measurement rather than ice in view, shipboard core descriptions miss or over-call thin layers, drought reporters check impact boxes they never mention in their reports, the set of digitized newspapers changes from year to year, and historical earthquake intensities were partly compiled from newspaper accounts like those the model read.
@@ -56,7 +59,8 @@ experiments/
   drought-reports/     public drought condition reports (text)
   newspaper-drought/   1930s newspapers and the Dust Bowl droughts (historical text)
   earthquake-intensity/  earthquake intensity from newspaper accounts, 1886–1959 (historical text)
-cost-comparison/       actual decision-model spend and estimated LLM cost and time for all five experiments
+  algal-blooms/          cyanobacteria blooms in Sentinel-2 images of Lake Erie (images, several views per item)
+cost-comparison/       actual decision-model spend and estimated LLM cost and time for five experiments (all but algal blooms)
 docs/                  the figure at the top of this page and the script that draws it
 requirements.txt       Python packages, pinned to the versions used for the published runs
 ```
@@ -92,6 +96,7 @@ Some inputs are live public records, so a rerun can differ slightly from the pub
 | [Drought reports](experiments/drought-reports/) | about 190 MB, mostly Drought Monitor county statistics | $0.45 |
 | [Newspaper drought](experiments/newspaper-drought/) | about 12 GB streamed, 60 MB kept | $0.39 |
 | [Earthquake intensity](experiments/earthquake-intensity/) | about 43 GB streamed, 65 MB kept, plus a 13 MB label file | $0.73 |
+| [Algal blooms](experiments/algal-blooms/) | about 28 MB of labels from NCEI, plus small windows of Sentinel-2 scenes read from AWS (43 MB of chips) | $0.26 (the original runs cost $0.27, including 51 calls repeated after a fix) |
 
 The [cost comparison](cost-comparison/) makes no paid calls; it reads the usage logs and counts tokens with Google's free `countTokens` endpoint, which also needs the key.
 
