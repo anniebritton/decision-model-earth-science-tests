@@ -3,7 +3,7 @@
 This repository holds small, reproducible tests of decision models on Earth and environmental science data.
 A decision model answers structured questions about an input (yes or no, multiple choice, or a score on a scale) and returns a probability for each answer rather than free text, at a fraction of a cent per image or document.
 Each test pairs open data with an existing source of labels, holds out whole sites, holes, or years to check whether results transfer, and reports cost alongside accuracy.
-All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $4.30.
+All tests use Gemini Decision 1 (`gemini-decision-1`), and the full set of runs cost $4.51.
 
 ![Four real examples: a core photo, a river webcam image, a drought report, and a 1934 newspaper story, each with a plain-language question, the decision model's probability of yes, and the existing record it was checked against](docs/header.png)
 
@@ -40,9 +40,10 @@ But 180 of those towns come from the 1886 and 1906 earthquakes, whose labels wer
 For this kind of problem, a decision model can draft an intensity for each town from accounts that would otherwise be read by hand, for an expert to check against a magnitude-distance prediction, but this test does not show that it adds information that such a prediction lacks.
 
 Decision-model answers can also add to an existing operational product rather than replace a human step.
-In the [drought report test](experiments/drought-reports/), adding report answers to the current U.S. Drought Monitor state raised the AUC for predicting that a county's rating would worsen within four weeks from 0.72 to 0.77, a modest but consistent gain (95% interval for the difference, 0.02–0.08).
-Against a physical index designed for the target, the gain was smaller and not established: in the [algal bloom test](experiments/algal-blooms/), the chlorophyll index NDCI alone reached an AUC of 0.82 (mean of per-year values) for cyanobacteria blooms in Sentinel-2 images of Lake Erie, and NDCI plus natural-color answers scored 0.86, but the 95% interval for the difference (−0.02 to +0.10) includes zero and a buoy check did not repeat it.
+In the [drought report test](experiments/drought-reports/), adding report answers to the current U.S. Drought Monitor state raised the AUC for predicting that a county's rating would worsen within four weeks from 0.72 to 0.77, a modest but consistent gain (95% CI for the difference, 0.02–0.08).
+Against a physical index designed for the target, the gain was smaller and not statistically significant: in the [algal bloom test](experiments/algal-blooms/), the chlorophyll index NDCI alone reached an AUC of 0.82 (mean of per-year values) for cyanobacteria blooms in Sentinel-2 images of Lake Erie, and NDCI plus natural-color answers scored 0.86, but the difference was not statistically significant (95% CI −0.02 to +0.10) and a buoy check did not repeat it.
 Showing the model red-edge false-color and index images raised its own direct answer from 0.70 to 0.80, mostly because it read the index image back.
+A follow-up asking whether a bloom would be at the station a week later found no statistically significant gain over a baseline built from NDCI around the station and the date (+0.02, 95% CI −0.02 to +0.05).
 
 In every test, the labels were the weakest part of the evaluation, because operational records rarely describe what is visible in the image or written in the text.
 A gage record marks ice that affects measurement rather than ice in view, shipboard core descriptions miss or over-call thin layers, drought reporters check impact boxes they never mention in their reports, the set of digitized newspapers changes from year to year, and historical earthquake intensities were partly compiled from newspaper accounts like those the model read.
@@ -96,7 +97,7 @@ Some inputs are live public records, so a rerun can differ slightly from the pub
 | [Drought reports](experiments/drought-reports/) | about 190 MB, mostly Drought Monitor county statistics | $0.45 |
 | [Newspaper drought](experiments/newspaper-drought/) | about 12 GB streamed, 60 MB kept | $0.39 |
 | [Earthquake intensity](experiments/earthquake-intensity/) | about 43 GB streamed, 65 MB kept, plus a 13 MB label file | $0.73 |
-| [Algal blooms](experiments/algal-blooms/) | about 28 MB of labels from NCEI, plus small windows of Sentinel-2 scenes read from AWS (43 MB of chips) | $0.26 (the original runs cost $0.27, including 51 calls repeated after a fix) |
+| [Algal blooms](experiments/algal-blooms/) | about 28 MB of labels from NCEI, plus small windows of Sentinel-2 scenes read from AWS (43 MB of chips) | $0.26 (the original runs cost $0.27, including 51 calls repeated after a fix), plus $0.21 for the two forecast-pilot runs |
 
 The [cost comparison](cost-comparison/) makes no paid calls; it reads the usage logs and counts tokens with Google's free `countTokens` endpoint, which also needs the key.
 

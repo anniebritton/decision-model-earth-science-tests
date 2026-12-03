@@ -104,8 +104,8 @@ def within_year(y, v, years):
     return float(np.mean(a)) if a else np.nan
 
 
-def boot(y, scores, clusters, years):
-    """Pooled and within-year AUC with 95% intervals, and paired differences from the 'NDCI' score.
+def boot(y, scores, clusters, years, ref="NDCI"):
+    """Pooled and within-year AUC with 95% intervals, and paired differences from the reference score (NDCI).
 
     Each resample draws scene dates with replacement within each year, so every year keeps its share of the data.
     A resample in which any year loses one of the two classes is rejected and redrawn, so every resample averages the
@@ -129,10 +129,10 @@ def boot(y, scores, clusters, years):
     for k, v in scores.items():
         r = {}
         for tag, draws, point in (("", pooled, lambda x: roc_auc_score(y, x)), ("wy_", within, lambda x: within_year(y, x, years))):
-            dk, db = np.array(draws[k]), np.array(draws["NDCI"])
+            dk, db = np.array(draws[k]), np.array(draws[ref])
             r.update({f"{tag}auc": float(point(v)), f"{tag}auc_lo": float(np.nanpercentile(dk, 2.5)),
                       f"{tag}auc_hi": float(np.nanpercentile(dk, 97.5)),
-                      f"{tag}diff_vs_ndci": float(point(v) - point(scores["NDCI"])),
+                      f"{tag}diff_vs_ndci": float(point(v) - point(scores[ref])),
                       f"{tag}diff_lo": float(np.nanpercentile(dk - db, 2.5)),
                       f"{tag}diff_hi": float(np.nanpercentile(dk - db, 97.5))})
         r["ap"] = float(average_precision_score(y, v))
